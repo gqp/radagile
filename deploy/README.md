@@ -19,13 +19,22 @@ and adapt each piece, then apply it on the server yourself.
   (`exec`, `shell_exec`, `system`, etc.), sets upload limits and
   session-cookie flags.
   Apply: adjust the PHP version path, drop into
-  `/etc/php/8.2/fpm/conf.d/99-radagile-hardening.ini`,
-  `systemctl restart php8.2-fpm`.
+  `/etc/php/8.3/fpm/conf.d/99-radagile-hardening.ini`,
+  `systemctl restart php8.3-fpm`.
 
-- `deploy.sh` — reference deploy script: pulls code, installs deps, builds
-  assets, migrates, re-caches config/routes/views, restarts the queue
-  worker and reloads PHP-FPM. Adapt the path/remote details for how you
-  actually deploy.
+- `deploy.sh` — the deploy script for the production Droplet (Ubuntu,
+  PHP 8.3, app in `/var/www/laravel`, PHP-FPM as `www-data`, files owned
+  by `larasail:www-data`). Run it as root from your Mac:
+  `ssh root@137.184.2.45 'bash -s' < deploy/deploy.sh`.
+  It refuses to run if tracked files were edited on the server, backs up
+  the database and `.env` to `/root/backups/<timestamp>/` (keeps 10), then
+  in maintenance mode: pulls `main`, `composer install --no-dev`, rebuilds
+  assets only if frontend files changed, migrates, re-caches
+  config/routes/views, fixes cache-dir ownership, reloads PHP-FPM and
+  brings the site back up. If a step fails it says which one and leaves the
+  site in maintenance mode. `composer.json` pins `platform.php` to 8.3 so
+  the lock file always installs on the server; change that pin when the
+  server's PHP is upgraded.
 
 - `php/performance.ini` — OPcache tuning (the single biggest PHP-level
   performance lever available — without it, every file is recompiled from
@@ -49,7 +58,7 @@ sudo systemctl enable --now redis-server
 ```
 
 The PHP `redis` extension may already be present (check `php -m | grep redis`);
-if not, `sudo apt install php8.2-redis` (matching your PHP version) or
+if not, `sudo apt install php8.3-redis` (matching your PHP version) or
 `composer require predis/predis` as a pure-PHP fallback that needs no
 extension. Then in `.env`:
 
@@ -97,6 +106,10 @@ including legitimate ones, until it is).
 practice and closes a class of accidental info-disclosure from
 uncached config reads under load).
 
+> **Current state (Dec 2026):** production still runs `QUEUE_CONNECTION=sync`
+> (jobs run inline, no worker needed). The steps below apply once it is
+> switched to `database`.
+
 **Queue worker — required, not optional, as of this change.** `QUEUE_CONNECTION`
 is now `database` instead of `sync` (invite/registration emails are queued via
 `->queue()`/`ShouldQueue` instead of blocking the request on Mailgun). Queued
@@ -113,13 +126,13 @@ deploying this change:
    ; /etc/supervisor/conf.d/radagile-worker.conf
    [program:radagile-worker]
    process_name=%(program_name)s_%(process_num)02d
-   command=php /var/www/radagile/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+   command=php /var/www/laravel/artisan queue:work --sleep=3 --tries=3 --max-time=3600
    autostart=true
    autorestart=true
    numprocs=1
    user=www-data
    redirect_stderr=true
-   stdout_logfile=/var/www/radagile/storage/logs/worker.log
+   stdout_logfile=/var/www/laravel/storage/logs/worker.log
    ```
 
    `supervisorctl reread && supervisorctl update && supervisorctl start radagile-worker:*`
