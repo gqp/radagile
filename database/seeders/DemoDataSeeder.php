@@ -91,28 +91,56 @@ class DemoDataSeeder extends Seeder
      */
     public function tearDown(): array
     {
-        $counts = [
-            'users' => User::where('email', 'like', 'demo.%@example.com')->count(),
-            'teams' => Team::whereIn('name', self::TEAM_NAMES)->count(),
-            'invites' => Invite::where('code', 'like', 'DEMO%')->count(),
-        ];
+        $counts = self::status();
+        unset($counts['assessments']);
 
         DB::transaction(function () {
             // Deleting a team cascades to its assessments, and from there to
             // assessment_questions/responses/results/evaluators/excluded_members,
             // plus team_invitations and the team_user pivot.
-            Team::whereIn('name', self::TEAM_NAMES)->delete();
+            self::demoTeams()->delete();
 
             // Deleting a user cascades to their subscriptions and any
             // remaining team_user/evaluator/response rows tied to them
             // (independent of the team cascade above, e.g. an external
             // evaluator on another team's demo assessment).
-            User::where('email', 'like', 'demo.%@example.com')->delete();
+            self::demoUsers()->delete();
 
-            Invite::where('code', 'like', 'DEMO%')->delete();
+            self::demoInvites()->delete();
         });
 
         return $counts;
+    }
+
+    /**
+     * How much demo data currently exists, identified exactly the way
+     * tearDown() finds what to delete.
+     *
+     * @return array{users: int, teams: int, assessments: int, invites: int}
+     */
+    public static function status(): array
+    {
+        return [
+            'users' => self::demoUsers()->count(),
+            'teams' => self::demoTeams()->count(),
+            'assessments' => Assessment::whereIn('team_id', self::demoTeams()->select('id'))->count(),
+            'invites' => self::demoInvites()->count(),
+        ];
+    }
+
+    private static function demoUsers()
+    {
+        return User::where('email', 'like', 'demo.%@example.com');
+    }
+
+    private static function demoTeams()
+    {
+        return Team::whereIn('name', self::TEAM_NAMES);
+    }
+
+    private static function demoInvites()
+    {
+        return Invite::where('code', 'like', 'DEMO%');
     }
 
     // ------------------------------------------------------------------

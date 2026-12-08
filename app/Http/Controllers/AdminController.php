@@ -6,6 +6,7 @@ use App\Jobs\RunDemoDataSeeder;
 use Database\Seeders\DemoDataSeeder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
@@ -17,7 +18,25 @@ class AdminController extends Controller
     }
     public function settings()
     {
-        return view("dashboard.admin.settings");
+        return view("dashboard.admin.settings", [
+            'demoData' => DemoDataSeeder::status(),
+            'demoDataQueued' => $this->demoDataJobQueued(),
+        ]);
+    }
+
+    /**
+     * Whether a "generate demo data" job is still waiting for, or being run
+     * by, the queue worker. Only knowable with the database queue driver.
+     */
+    private function demoDataJobQueued(): bool
+    {
+        if (config('queue.default') !== 'database') {
+            return false;
+        }
+
+        return DB::table(config('queue.connections.database.table', 'jobs'))
+            ->where('payload', 'like', '%RunDemoDataSeeder%')
+            ->exists();
     }
 
     /**
@@ -29,7 +48,7 @@ class AdminController extends Controller
     {
         RunDemoDataSeeder::dispatch();
 
-        return back()->with('success', 'Demo data generation has been queued. It can take a minute or two to finish — refresh the relevant pages shortly to see it.');
+        return back()->with('success', 'Demo data generation has been queued. It can take a minute or two to finish — refresh this page to see the demo data status update.');
     }
 
     /**
