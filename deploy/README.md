@@ -6,7 +6,12 @@ and adapt each piece, then apply it on the server yourself.
 
 ## Files here
 
-- `nginx/radagile.conf` — server block: forces HTTPS, serves only
+- `nginx/production-current.conf` — the config actually live on the
+  Droplet (`/etc/nginx/sites-enabled/laravel`): https://radagile.com is
+  canonical; http, www. and the old radigile.com domain 301-redirect to it.
+  Keep it in sync when the server config changes.
+
+- `nginx/radagile.conf` — hardened reference server block (not yet applied): forces HTTPS, serves only
   `public/`, blocks `.env`/`.git`/`storage`/`bootstrap/cache` from ever
   being served directly, adds security headers as a backup for anything
   that doesn't reach PHP, caches static assets.

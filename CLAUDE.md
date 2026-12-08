@@ -4,7 +4,7 @@ Agile maturity assessment platform: teams take assessments, admins manage the qu
 
 ## Name
 
-The product is **Radagile** (radagile.com). It was renamed from **Radigile** (radigile.com); always use the new spelling in code, copy, DB names and config. The code/copy rebrand is done. Still pending, outside the code: new logo artwork (`public/imgs/logo-*.png` still say "Radigile.com" and `favicon.ico` was left as-is — replace in place, no code changes) and the production domain/server cutover. The GitHub repo is `gqp/radagile` (renamed from `gqp/radigile`, which redirects).
+The product is **Radagile** (radagile.com). It was renamed from **Radigile** (radigile.com); always use the new spelling in code, copy, DB names and config. The code/copy rebrand is done. Production now serves https://radagile.com; every radigile.com URL 301-redirects to it. Still pending: new logo artwork (`public/imgs/logo-*.png` still say "Radigile.com" and `favicon.ico` was left as-is — replace in place, no code changes) and moving email from `email@radigile.com` (Mailgun domain `radigile.com`) to radagile.com. The GitHub repo is `gqp/radagile` (renamed from `gqp/radigile`, which redirects).
 
 ## Commands
 
@@ -38,7 +38,9 @@ The product is **Radagile** (radagile.com). It was renamed from **Radigile** (ra
 
 ## Production
 
-Self-managed DigitalOcean droplet at 137.184.2.45 (`ssh root@…`; Ubuntu, nginx, PHP 8.3-FPM, MySQL), still serving radigile.com; radagile.com redirects there until the domain cutover. App in `/var/www/laravel`, DB `radigiledb`, `QUEUE_CONNECTION=sync`, config/routes/views cached.
+Self-managed DigitalOcean droplet at 137.184.2.45 (`ssh root@…`; Ubuntu, nginx, PHP 8.3-FPM, MySQL) serving https://radagile.com. App in `/var/www/laravel`, DB `radigiledb`, `QUEUE_CONNECTION=sync`, config/routes/views cached.
+
+- Domains: both registered at GoDaddy, DNS for both at DigitalOcean (Networking → Domains). radagile.com is canonical; `deploy/nginx/production-current.conf` is the live nginx config (`/etc/nginx/sites-enabled/laravel`): http, www. and (www.)radigile.com all 301 to https://radagile.com. Let's Encrypt certs for both domains, renewed by certbot's nginx authenticator via the port-80 block (keep the redirect inside `location /`). Production `.env`: `APP_URL=https://radagile.com`, `SESSION_DOMAIN=radagile.com`. Email still sends via Mailgun as `email@radigile.com`.
 
 - Deploy only merged `main`: `ssh root@137.184.2.45 'bash -s' < deploy/deploy.sh` (see `deploy/README.md`). Never edit files on the server.
 - `composer.json` pins `config.platform.php` to 8.3.0 so the lock installs on the server (local PHP is 8.4). Keep it until the server is upgraded, and don't commit a lock that needs a newer PHP.
