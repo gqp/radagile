@@ -55,7 +55,7 @@ class AdminTeamController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'type' => 'required|string|in:public,private',
-            'team_framework' => 'nullable|exists:team_frameworks,id',
+            'team_framework' => 'required|exists:team_frameworks,id',
             'team_domain_id' => 'required|exists:team_domains,id',
             'description' => 'nullable|string',
             'owner_id' => 'required|exists:users,id',
@@ -67,7 +67,7 @@ class AdminTeamController extends Controller
         $team = Team::create([
             'name' => $validated['name'],
             'type' => $validated['type'],
-            'team_framework_id' => $validated['team_framework'] ?? null,
+            'team_framework_id' => $validated['team_framework'],
             'team_domain_id' => $validated['team_domain_id'],
             'description' => $validated['description'] ?? null,
             'owner_id' => $validated['owner_id'],
@@ -142,7 +142,7 @@ class AdminTeamController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'team_domain_id' => 'required|exists:team_domains,id',
-            'team_framework_id' => 'nullable|exists:team_frameworks,id',
+            'team_framework_id' => 'required|exists:team_frameworks,id',
             'owner_id' => 'required|exists:users,id',
             'team_members' => 'nullable|array',
             'team_members.*' => 'exists:users,id',
@@ -152,7 +152,7 @@ class AdminTeamController extends Controller
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
             'team_domain_id' => $validated['team_domain_id'],
-            'team_framework_id' => $validated['team_framework_id'] ?? null,
+            'team_framework_id' => $validated['team_framework_id'],
             'owner_id' => $validated['owner_id'],
             'open_to_join_requests' => $request->boolean('open_to_join_requests'),
         ]);
