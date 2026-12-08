@@ -10,7 +10,6 @@
                 <tr>
                     <x-sortable-th field="name" label="Name" />
                     <th>Description</th>
-                    <th>Privacy</th>
                     <th>Framework</th>
                     <th>Domain</th>
                     <th>Owner</th>
@@ -23,9 +22,8 @@
                 <tr>
                     <td><strong>{{ $team->name }}</strong></td>
                     <td class="text-muted small">{{ $team->description }}</td>
-                    <td>{{ ucfirst($team->type) }}</td>
-                    <td class="text-muted small">{{ $team->framework ?? 'N/A' }}</td>
-                    <td class="text-muted small">{{ ucfirst($team->team_domain) }}</td>
+                    <td class="text-muted small">{{ $team->team_frameq?->name ?? 'N/A' }}</td>
+                    <td class="text-muted small">{{ $team->domain ? ucfirst($team->domain->name) : 'N/A' }}</td>
                     <td>{{ $team->owner->name }}</td>
                     <td class="text-center">{{ $team->members->count() }}</td>
                     <td class="text-end">
@@ -63,9 +61,11 @@
                         <span class="badge bg-light text-dark border px-3 py-2">
                             <i class="fas fa-user-friends me-1"></i> {{ $team->members->count() }} member{{ $team->members->count() === 1 ? '' : 's' }}
                         </span>
-                        <span class="badge bg-light text-dark border px-3 py-2">
-                            {{ ucfirst($team->type) }}
-                        </span>
+                        @if ($team->domain)
+                            <span class="badge bg-light text-dark border px-3 py-2">
+                                {{ ucfirst($team->domain->name) }}
+                            </span>
+                        @endif
                     </div>
                 </div>
                 <div class="card-footer bg-white border-top-0 d-flex gap-2 pb-3">
