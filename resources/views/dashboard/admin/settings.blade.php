@@ -82,6 +82,24 @@
                                     <i class="bi bi-wrench-adjustable"></i> Developer Tools
                                 </h5>
                                 <hr>
+                                @php($hasDemoData = array_sum($demoData) > 0)
+                                <div class="alert {{ $demoDataQueued ? 'alert-info' : ($hasDemoData ? 'alert-success' : 'alert-secondary') }} py-2 small" role="status" data-testid="demo-data-status">
+                                    @if ($demoDataQueued)
+                                        <i class="bi bi-hourglass-split"></i>
+                                        <strong>Generating demo data…</strong> waiting for the queue worker. Refresh in a minute.
+                                        @if ($hasDemoData)<br>@endif
+                                    @endif
+                                    @if ($hasDemoData)
+                                        <i class="bi bi-check-circle"></i>
+                                        <strong>Demo data present:</strong>
+                                        {{ collect(['users' => 'user', 'teams' => 'team', 'assessments' => 'assessment', 'invites' => 'invite code'])
+                                            ->map(fn ($label, $key) => $demoData[$key].' '.Str::plural($label, $demoData[$key]))
+                                            ->join(', ') }}.
+                                    @elseif (! $demoDataQueued)
+                                        <i class="bi bi-dash-circle"></i>
+                                        <strong>No demo data</strong> in the database.
+                                    @endif
+                                </div>
                                 <div class="d-flex align-items-center">
                                     <div class="me-3">
                                         <strong>Generate Demo Data</strong>

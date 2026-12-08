@@ -2,6 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Assessment;
+use App\Models\Plan;
+use App\Models\Question;
+use App\Models\QuestionCategory;
+use App\Models\Team;
+use App\Models\TeamMemberRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -12,6 +18,18 @@ class DatabaseSeederTest extends TestCase
 
     protected $seed = true;
 
+    public function test_seeds_only_the_admin_and_reference_data(): void
+    {
+        $this->assertSame(1, User::count());
+        $this->assertSame(0, Team::count());
+        $this->assertSame(0, Assessment::count());
+        $this->assertSame(0, Question::count());
+
+        $this->assertGreaterThan(0, Plan::count());
+        $this->assertGreaterThan(0, TeamMemberRole::count());
+        $this->assertGreaterThan(0, QuestionCategory::count());
+    }
+
     public function test_seeded_admin_can_open_admin_pages(): void
     {
         $admin = User::role('Admin')->firstOrFail();
@@ -21,13 +39,5 @@ class DatabaseSeederTest extends TestCase
 
         $this->actingAs($admin)->get(route('admin.settings'))->assertOk();
         $this->actingAs($admin)->get(route('dashboard'))->assertOk();
-    }
-
-    public function test_seeded_user_cannot_open_admin_pages(): void
-    {
-        $user = User::role('User')->firstOrFail();
-
-        $this->actingAs($user)->get(route('dashboard'))->assertOk();
-        $this->actingAs($user)->get(route('admin.settings'))->assertForbidden();
     }
 }
