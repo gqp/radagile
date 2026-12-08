@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
     {
         // Call all required seeders in one method
         $this->call([
+            PermissionSeeder::class, // roles + permissions; must run before users get roles
             UserSeeder::class,
             SettingsSeeder::class,
             PlanSeeder::class,
