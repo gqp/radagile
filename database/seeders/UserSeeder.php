@@ -4,49 +4,21 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\User;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 
 class UserSeeder extends Seeder
 {
+    /**
+     * Roles and permissions come from PermissionSeeder, which must run first.
+     */
     public function run()
     {
-        // Create Permissions (remain unchanged)
-        $permissions = [
-            'manage users',
-            'manage roles',
-            'manage permissions',
-            'view dashboard',
-            'edit profile',
-        ];
-
-        foreach ($permissions as $permissionName) {
-            Permission::firstOrCreate(['name' => $permissionName]);
-        }
-
-        // Create Roles (remain unchanged)
-        $roles = [
-            'Admin' => ['manage users', 'manage roles', 'manage permissions', 'view dashboard'],
-            'User' => ['view dashboard', 'edit profile'],
-        ];
-
-        foreach ($roles as $roleName => $rolePermissions) {
-            // Create the role if it doesn't exist
-            $role = Role::firstOrCreate(['name' => $roleName]);
-
-            // Assign permissions to the role
-            foreach ($rolePermissions as $permissionName) {
-                $permission = Permission::where('name', $permissionName)->first();
-                $role->givePermissionTo($permission);
-            }
-        }
-
-        // Create an Admin User (unchanged)
+        // Create an Admin User
         $admin = User::firstOrCreate([
             'email' => 'gqplaisted@gmail.com',
         ], [
             'name' => 'Garrick Admin',
             'password' => bcrypt('password'), // Make sure to change this in production
+            'email_verified_at' => now(),
         ]);
 
         // Assign Admin Role to Admin User

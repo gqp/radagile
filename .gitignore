@@ -19,3 +19,9 @@ yarn-error.log
 /.idea
 /.vscode
 /.zed
+
+# Local AI chat exports (contain server details)
+/docs/AI-Chat-History/
+
+# macOS Finder files
+.DS_Store
