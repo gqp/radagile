@@ -49,7 +49,7 @@
 
         <div class="form-group">
             <label for="team_framework">Team Framework</label>
-            <select name="team_framework" id="team_framework" class="form-control">
+            <select name="team_framework" id="team_framework" class="form-control" required>
                 @foreach ($teamFrameworks as $framework)
                     <option value="{{ $framework->id }}">{{ $framework->name }}</option>
                 @endforeach

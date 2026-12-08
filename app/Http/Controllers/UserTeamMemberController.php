@@ -167,7 +167,7 @@ class UserTeamMemberController extends Controller
 
         $validated = $request->validate([
             'email'      => 'required|email',
-            'role'       => 'required|in:admin,coach,member',
+            'role'       => ['required', Rule::exists('team_member_roles', 'slug')],
             'expires_in' => 'required|in:1,3,7,14,30,0',
         ]);
 
@@ -220,7 +220,7 @@ class UserTeamMemberController extends Controller
 
         Mail::to($validated['email'])->queue(new TeamRegistrationInvite(
             teamName:   $team->name,
-            role:       $validated['role'],
+            role:       TeamMemberRole::where('slug', $validated['role'])->value('name'),
             registerUrl: $registerUrl,
             acceptUrl:  $acceptUrl,
             inviteOnly: (bool) $inviteOnly,
@@ -301,11 +301,15 @@ class UserTeamMemberController extends Controller
     {
         abort_unless(auth()->id() === $team->owner_id, 403);
 
-        $request->validate(['role' => 'required|in:admin,coach,member']);
+        abort_unless($team->members()->where('users.id', $member->id)->exists(), 404);
 
-        $team->members()->updateExistingPivot($member->id, ['role' => $request->role]);
+        $validated = $request->validate(['role' => ['required', Rule::exists('team_member_roles', 'slug')]]);
 
-        return back()->with('success', "{$member->name}'s role updated to " . ucfirst($request->role) . '.');
+        $team->members()->updateExistingPivot($member->id, ['role' => $validated['role']]);
+
+        $roleName = TeamMemberRole::where('slug', $validated['role'])->value('name');
+
+        return back()->with('success', "{$member->name}'s role updated to {$roleName}.");
     }
 
     // ── Revoke a pending invitation ───────────────────────────────────────────

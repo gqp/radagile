@@ -41,8 +41,7 @@
 
         <div class="mb-3">
             <label for="team_framework_id" class="form-label">Team Framework</label>
-            <select class="form-control" id="team_framework_id" name="team_framework_id">
-                <option value="" {{ old('team_framework_id', $team->team_framework_id) === null ? 'selected' : '' }}>None</option>
+            <select class="form-control" id="team_framework_id" name="team_framework_id" required>
                 @foreach ($teamFrameworks as $framework)
                     <option value="{{ $framework->id }}" {{ old('team_framework_id', $team->team_framework_id) == $framework->id ? 'selected' : '' }}>
                         {{ $framework->name }}
