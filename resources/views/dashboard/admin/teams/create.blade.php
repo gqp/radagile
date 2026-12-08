@@ -32,8 +32,9 @@
         <div class="mb-3">
             <label for="type" class="form-label">Team Visibility</label>
             <select class="form-control" id="type" name="type" required>
-                <option value="private">Private</option>
-                <option value="public">Public</option>
+                @foreach (\App\Models\Team::TYPES as $value => $label)
+                    <option value="{{ $value }}" @selected(old('type', 'private') === $value)>{{ $label }}</option>
+                @endforeach
             </select>
         </div>
 

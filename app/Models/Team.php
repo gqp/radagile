@@ -13,9 +13,17 @@ class Team extends Model
 {
     use HasFactory;
 
+    /** Visibility values for `type`, in form order. */
+    public const TYPES = ['private' => 'Private', 'public' => 'Public'];
+
+    protected $attributes = [
+        'type' => 'private',
+    ];
+
     protected $fillable = [
         'name',
         'description',
+        'type', // visibility: 'private' (default) or 'public', see TYPES
         'framework',
         'team_domain_id', // References the `team_domains` table
         'team_framework_id',   // References the `team_types` table

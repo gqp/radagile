@@ -197,6 +197,7 @@ class UserTeamController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
+            'type' => ['required', Rule::in(array_keys(Team::TYPES))],
             'team_domain_id' => 'required|exists:team_domains,id',   // Validate team domain relationship
             'team_framework_id' => 'required|exists:team_frameworks,id', // Validate team framework relationship
         ], [
@@ -215,6 +216,7 @@ class UserTeamController extends Controller
         $team = Team::create([
             'name'              => $validated['name'],
             'description'       => $validated['description'] ?? null,
+            'type'              => $validated['type'],
             'team_domain_id'    => $validated['team_domain_id'],
             'team_framework_id' => $validated['team_framework_id'],
             'owner_id'          => Auth::id(),
@@ -281,7 +283,7 @@ class UserTeamController extends Controller
         $validated = $request->validate([
             'name'              => 'required|string|max:255',
             'description'       => 'nullable|string',
-            'type'              => 'required|in:private,public',
+            'type'              => ['required', Rule::in(array_keys(Team::TYPES))],
             'team_domain_id'    => 'required|exists:team_domains,id',
             'team_framework_id' => 'required|exists:team_frameworks,id',
         ], [

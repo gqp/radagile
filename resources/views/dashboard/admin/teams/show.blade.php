@@ -20,6 +20,7 @@
             <p class="text-muted mb-0">
                 <span class="badge bg-secondary me-1">{{ $team->domain->name ?? '—' }}</span>
                 <span class="badge bg-info text-dark">{{ $team->team_frameq->name ?? '—' }}</span>
+                <x-team-visibility :team="$team" class="ms-1" />
             </p>
         </div>
         <div class="d-flex gap-2">
