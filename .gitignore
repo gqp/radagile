@@ -22,3 +22,6 @@ yarn-error.log
 
 # Local AI chat exports (contain server details)
 /docs/AI-Chat-History/
+
+# macOS Finder files
+.DS_Store
