@@ -1,6 +1,6 @@
 # Radagile
 
-Agile maturity assessment platform: teams take assessments, admins manage the question library, templates and subscriptions, and results feed team maturity analytics. Laravel 11, PHP 8.4 (requires ^8.2), MySQL, Blade + Bootstrap 5 / AdminLTE 4 via Vite, spatie/laravel-permission, Laravel Cashier (Stripe).
+Agile maturity assessment platform: teams take assessments, admins manage the question library, templates and subscriptions, and results feed team maturity analytics. Laravel 11, PHP 8.4 locally / 8.3 in production (requires ^8.2), MySQL, Blade + Bootstrap 5 / AdminLTE 4 via Vite, spatie/laravel-permission, Laravel Cashier (Stripe).
 
 ## Name
 
@@ -36,6 +36,11 @@ The product is **Radagile** (radagile.com). It was renamed from **Radigile** (ra
 
 ## Production
 
-Self-managed DigitalOcean droplet (Ubuntu, nginx, PHP-FPM, MySQL). Reference configs and the deploy script are in `deploy/` (see `deploy/README.md`); nothing there is applied automatically.
+Self-managed DigitalOcean droplet at 137.184.2.45 (`ssh root@…`; Ubuntu, nginx, PHP 8.3-FPM, MySQL), still serving radigile.com; radagile.com redirects there until the domain cutover. App in `/var/www/laravel`, DB `radigiledb`, `QUEUE_CONNECTION=sync`, config/routes/views cached.
+
+- Deploy only merged `main`: `ssh root@137.184.2.45 'bash -s' < deploy/deploy.sh` (see `deploy/README.md`). Never edit files on the server.
+- `composer.json` pins `config.platform.php` to 8.3.0 so the lock installs on the server (local PHP is 8.4). Keep it until the server is upgraded, and don't commit a lock that needs a newer PHP.
+- Never call `env()` outside `config/`: config is cached in production, so it would return null.
+- Other files in `deploy/` (nginx, PHP ini) are reference only; nothing applies them automatically.
 
 `docs/AI-Chat-History/` holds old PhpStorm AI chat exports with production MySQL details. Do not commit it.
