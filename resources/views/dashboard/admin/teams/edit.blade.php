@@ -63,6 +63,7 @@
             <input type="checkbox" class="form-check-input" id="open_to_join_requests" name="open_to_join_requests" value="1"
                    {{ old('open_to_join_requests', $team->open_to_join_requests) ? 'checked' : '' }}>
             <label for="open_to_join_requests" class="form-check-label">Open to join requests</label>
+            <div class="form-text">Only applies to Public teams; private teams are hidden from Browse.</div>
         </div>
 
         <div class="mb-3">

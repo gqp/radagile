@@ -370,7 +370,9 @@ class DemoDataSeeder extends Seeder
 
             $team = Team::firstOrCreate(['name' => $name], [
                 'description' => "Demo team: {$name}",
+                // Public: 0, 2, 4. Two of them take join requests, one is invite-only.
                 'type' => $index % 2 === 0 ? 'public' : 'private',
+                'open_to_join_requests' => in_array($index, [0, 2], true),
                 'team_domain_id' => $domainIds[array_rand($domainIds)],
                 'team_framework_id' => $frameworkIds[array_rand($frameworkIds)],
                 'owner_id' => $owner->id,

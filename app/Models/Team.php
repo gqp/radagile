@@ -146,6 +146,23 @@ class Team extends Model
     }
 
     /**
+     * Scope: teams every user may see on Browse (public ones).
+     */
+    public function scopePublic($query)
+    {
+        return $query->where('type', 'public');
+    }
+
+    /**
+     * Whether people can ask to join from Browse: the team must be public
+     * (private teams are invite-only and hidden) and open to requests.
+     */
+    public function acceptsJoinRequests(): bool
+    {
+        return $this->isPublic() && $this->open_to_join_requests;
+    }
+
+    /**
      * Scope: Get public or private teams.
      */
     public function scopeOfType($query, string $type)

@@ -1,7 +1,7 @@
 <span id="browse-teams-total-value" class="d-none">{{ $teams->total() }}</span>
 
 @if ($teams->isEmpty())
-    <p class="text-muted p-3 mb-0">No teams found. Ask a team owner to open their team to join requests, or check back later.</p>
+    <p class="text-muted p-3 mb-0">No public teams found. Private teams are invite-only and don't appear here.</p>
 @else
     {{-- Table view --}}
     <div class="table-responsive browse-teams-view-table">
@@ -30,11 +30,13 @@
                     <td class="text-end">
                         @if ($pendingTeamIds->contains($team->id))
                             <span class="badge bg-warning text-dark">Request Pending</span>
-                        @else
+                        @elseif ($team->acceptsJoinRequests())
                             <form method="POST" action="{{ route('user.teams.join-requests.store', $team) }}">
                                 @csrf
                                 <button type="submit" class="btn btn-sm btn-primary">Request to Join</button>
                             </form>
+                        @else
+                            <span class="badge bg-light text-muted border" title="The owner adds members by invitation">Invite only</span>
                         @endif
                     </td>
                 </tr>
@@ -71,11 +73,13 @@
                 <div class="card-footer bg-white border-top-0 pb-3">
                     @if ($pendingTeamIds->contains($team->id))
                         <span class="badge bg-warning text-dark w-100 py-2">Request Pending</span>
-                    @else
+                    @elseif ($team->acceptsJoinRequests())
                         <form method="POST" action="{{ route('user.teams.join-requests.store', $team) }}">
                             @csrf
                             <button type="submit" class="btn btn-primary w-100">Request to Join</button>
                         </form>
+                    @else
+                        <span class="badge bg-light text-muted border w-100 py-2" title="The owner adds members by invitation">Invite only</span>
                     @endif
                 </div>
             </div>
