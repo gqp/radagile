@@ -93,7 +93,7 @@
                             <label for="open_to_join_requests" class="form-check-label fw-semibold">
                                 Open to join requests
                             </label>
-                            <div class="form-text">Lets other users find this team on the Browse Teams page and request to join. You (or anyone with the "Approve Join Requests" permission) will need to approve each request.</div>
+                            <div class="form-text">Public teams are listed on the Browse Teams page; this lets people there request to join. You (or anyone with the "Approve Join Requests" permission) will need to approve each request. Private teams are hidden from Browse, so this only applies when the team is Public.</div>
                         </div>
 
                         <div class="d-flex gap-2">

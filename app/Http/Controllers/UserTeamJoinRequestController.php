@@ -31,8 +31,9 @@ class UserTeamJoinRequestController extends Controller
         $ownedTeamIds = $user->teamsOwned()->pluck('id');
         $excludeIds = $memberTeamIds->merge($ownedTeamIds)->unique();
 
-        $query = Team::with('owner')
-            ->openToJoinRequests()
+        // Public teams are visible to everyone; private ones are invite-only.
+        $query = Team::with(['owner', 'members', 'team_frameq'])
+            ->public()
             ->whereNotIn('id', $excludeIds);
         $this->applySearch($query, ['name', 'description']);
         $this->applySort($query, ['name', 'created_at'], 'name', 'asc');
@@ -56,7 +57,7 @@ class UserTeamJoinRequestController extends Controller
     {
         $user = auth()->user();
 
-        abort_unless($team->open_to_join_requests, 403, 'This team is not accepting join requests.');
+        abort_unless($team->acceptsJoinRequests(), 403, 'This team is not accepting join requests.');
 
         if ($user->id === $team->owner_id || $team->members()->where('users.id', $user->id)->exists()) {
             return back()->with('error', 'You are already part of this team.');

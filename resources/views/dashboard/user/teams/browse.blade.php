@@ -33,7 +33,7 @@
 
     <div class="card shadow-sm">
         <div class="card-header bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <strong><span id="browse-teams-count">{{ $teams->total() }}</span> team{{ $teams->total() === 1 ? '' : 's' }} open to join requests</strong>
+            <strong><span id="browse-teams-count">{{ $teams->total() }}</span> public team{{ $teams->total() === 1 ? '' : 's' }}</strong>
             <x-search-box id="browse-teams-search" placeholder="Search teams..." live />
         </div>
         <div class="card-body p-0" id="browse-teams-results" data-live-url="{{ route('user.teams.browse') }}">
