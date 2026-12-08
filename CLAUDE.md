@@ -4,7 +4,7 @@ Agile maturity assessment platform: teams take assessments, admins manage the qu
 
 ## Name
 
-The product is **Radagile** (radagile.com). It was renamed from **Radigile** (radigile.com); always use the new spelling in code, copy, DB names and config. The code/copy rebrand is done. Still pending, outside the code: new logo artwork (`public/imgs/logo-*.png` still say "Radigile.com" and `favicon.ico` was left as-is — replace in place, no code changes), the production domain/server cutover, and the GitHub repo name (still `gqp/radigile`).
+The product is **Radagile** (radagile.com). It was renamed from **Radigile** (radigile.com); always use the new spelling in code, copy, DB names and config. The code/copy rebrand is done. Still pending, outside the code: new logo artwork (`public/imgs/logo-*.png` still say "Radigile.com" and `favicon.ico` was left as-is — replace in place, no code changes) and the production domain/server cutover. The GitHub repo is `gqp/radagile` (renamed from `gqp/radigile`, which redirects).
 
 ## Commands
 
