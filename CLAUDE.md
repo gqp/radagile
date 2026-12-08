@@ -1,6 +1,10 @@
 # Radagile
 
-Agile maturity assessment platform: teams take assessments, admins manage the question library, templates and subscriptions, and results feed team maturity analytics. Laravel 11, PHP 8.4 (requires ^8.2), MySQL, Blade + Bootstrap 5 / AdminLTE 4 via Vite, spatie/laravel-permission, Laravel Cashier (Stripe). Formerly "Radigile" (the GitHub repo is still `gqp/radigile`).
+Agile maturity assessment platform: teams take assessments, admins manage the question library, templates and subscriptions, and results feed team maturity analytics. Laravel 11, PHP 8.4 (requires ^8.2), MySQL, Blade + Bootstrap 5 / AdminLTE 4 via Vite, spatie/laravel-permission, Laravel Cashier (Stripe).
+
+## Name
+
+The product is **Radagile** (radagile.com). It was renamed from **Radigile** (radigile.com); always use the new spelling in code, copy, DB names and config. The code/copy rebrand is done. Still pending, outside the code: new logo artwork (`public/imgs/logo-*.png` still say "Radigile.com" and `favicon.ico` was left as-is — replace in place, no code changes), the production domain/server cutover, and the GitHub repo name (still `gqp/radigile`).
 
 ## Commands
 
@@ -8,13 +12,13 @@ Agile maturity assessment platform: teams take assessments, admins manage the qu
 - `php artisan queue:work` — needed locally for queued jobs (demo data, AI question generation); `QUEUE_CONNECTION=database`.
 - `npm run dev` / `npm run build` — Vite assets (`resources/sass/app.scss`, `resources/js/app.js`).
 - `php artisan migrate:fresh --seed` — rebuild the local DB with seed data (local only).
-- `php artisan test` — PHPUnit. Note: `phpunit.xml` does not set a separate test DB, so tests run against the DB in `.env`; never add `RefreshDatabase` without first pointing tests at their own database.
+- `php artisan test` — PHPUnit against the separate `radagile_testing` MySQL DB (set in `phpunit.xml`; same user/password as `.env`). Feature tests use `RefreshDatabase`. `Tests\TestCase` refuses to run unless the DB name ends in `_testing` — if it trips, run `php artisan config:clear` (cached config bypasses `phpunit.xml`).
 - `vendor/bin/pint` — code style.
 
 ## Local environment
 
 - PHP from Herd Lite (`~/.config/herd-lite/bin`), Node in `~/.local/node`. No Homebrew or Docker.
-- MySQL 8.4 from DBngin on 127.0.0.1:3306. DB `radagile`, user `radagile` (credentials in `.env`, never committed). Client binary: `/Users/Shared/DBngin/mysql/8.4.7_arm64/bin/mysql`.
+- MySQL 8.4 from DBngin on 127.0.0.1:3306. DBs `radagile` (dev) and `radagile_testing` (tests), user `radagile` (credentials in `.env`, never committed). Client binary: `/Users/Shared/DBngin/mysql/8.4.7_arm64/bin/mysql`.
 - Port 8030; other local projects use 8000, 8001, 8010, 8020, 8131, 8200.
 - Seeded logins, all with password `password`: the admin from `UserSeeder` (Admin role), `user1@example.com` … `user20@example.com` (User role).
 - Mail goes to the log (`MAIL_MAILER=log`, see `storage/logs/laravel.log`).
