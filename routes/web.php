@@ -162,8 +162,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['web', 'auth', 'verified', '
         'destroy' => 'admin.team-frameworks.destroy',
     ]);
 
-    // Admin Team Members Management
-    Route::group(['prefix' => 'teams/{team}/members', 'as' => 'admin.teams.members.'], function () {
+    // Admin Team Members Management ({member} is the member's user id)
+    Route::group(['prefix' => 'teams/{team}/members', 'as' => 'admin.teams.members.', 'where' => ['member' => '[0-9]+']], function () {
         Route::get('/', [AdminTeamMemberController::class, 'index'])->name('index'); // List members of a team
         Route::get('/create', [AdminTeamMemberController::class, 'create'])->name('create'); // Add new member
         Route::post('/', [AdminTeamMemberController::class, 'store'])->name('store'); // Store member
