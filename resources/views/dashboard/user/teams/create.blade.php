@@ -76,10 +76,11 @@
 
                         <div class="mb-0">
                             <label for="type" class="form-label fw-semibold">Visibility</label>
-                            <select name="type" id="type" class="form-select">
-                                <option value="private" selected>Private — only invited members can see it</option>
-                                <option value="public">Public — visible to all Radagile users</option>
+                            <select name="type" id="type" class="form-select @error('type') is-invalid @enderror" required>
+                                <option value="private" @selected(old('type', 'private') === 'private')>Private — only invited members can see it</option>
+                                <option value="public" @selected(old('type') === 'public')>Public — visible to all Radagile users</option>
                             </select>
+                            @error('type')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 
                     </div>

@@ -29,6 +29,15 @@
         </div>
 
         <div class="mb-3">
+            <label for="type" class="form-label">Team Visibility</label>
+            <select class="form-control" id="type" name="type" required>
+                @foreach (\App\Models\Team::TYPES as $value => $label)
+                    <option value="{{ $value }}" @selected(old('type', $team->type) === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="mb-3">
             <label for="team_domain_id" class="form-label">Team Domain</label>
             <select class="form-control" id="team_domain_id" name="team_domain_id" required>
                 @foreach ($teamDomains as $domain)

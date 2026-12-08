@@ -370,6 +370,7 @@ class DemoDataSeeder extends Seeder
 
             $team = Team::firstOrCreate(['name' => $name], [
                 'description' => "Demo team: {$name}",
+                'type' => $index % 2 === 0 ? 'public' : 'private',
                 'team_domain_id' => $domainIds[array_rand($domainIds)],
                 'team_framework_id' => $frameworkIds[array_rand($frameworkIds)],
                 'owner_id' => $owner->id,
