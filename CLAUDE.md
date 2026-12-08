@@ -42,6 +42,7 @@ Self-managed DigitalOcean droplet at 137.184.2.45 (`ssh root@…`; Ubuntu, nginx
 - Deploy only merged `main`: `ssh root@137.184.2.45 'bash -s' < deploy/deploy.sh` (see `deploy/README.md`). Never edit files on the server.
 - `composer.json` pins `config.platform.php` to 8.3.0 so the lock installs on the server (local PHP is 8.4). Keep it until the server is upgraded, and don't commit a lock that needs a newer PHP.
 - Never call `env()` outside `config/`: config is cached in production, so it would return null.
+- Seeders never run in production. Reference data the app needs there (e.g. team member roles) must be added by a migration that inserts missing rows without overwriting edits, like `2026_12_08_000001_insert_default_team_member_roles`.
 - Other files in `deploy/` (nginx, PHP ini) are reference only; nothing applies them automatically.
 
 `docs/AI-Chat-History/` holds old PhpStorm AI chat exports with production MySQL details. Do not commit it.
