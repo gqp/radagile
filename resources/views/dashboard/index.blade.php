@@ -506,7 +506,9 @@
                 </div>
                 <div class="card-footer text-end">
                     <a href="{{ route('user.assessments.index') }}" class="btn btn-sm btn-outline-secondary">All Assessments</a>
-                    <a href="{{ route('user.assessments.create') }}" class="btn btn-sm btn-primary">New Assessment</a>
+                    @if (auth()->user()->canCreateAssessments())
+                        <a href="{{ route('user.assessments.create') }}" class="btn btn-sm btn-primary">New Assessment</a>
+                    @endif
                 </div>
             </div>
         </div>

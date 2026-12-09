@@ -25,9 +25,11 @@
                     <i class="fas fa-th-large"></i> Cards
                 </button>
             </div>
-            <a href="{{ route('user.assessments.create') }}" class="btn btn-primary btn-sm">
-                <i class="fas fa-plus"></i> Create Assessment
-            </a>
+            @if (auth()->user()->canCreateAssessments())
+                <a href="{{ route('user.assessments.create') }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> Create Assessment
+                </a>
+            @endif
         </div>
     </div>
 

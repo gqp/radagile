@@ -76,7 +76,11 @@ class AdminTeamMemberController extends Controller
             'role' => ['required', Rule::exists('team_member_roles', 'slug')],
         ]);
 
-        $team->members()->updateExistingPivot($user->id, ['role' => $validated['role']]);
+        $pivot = ['role' => $validated['role']];
+        if ($request->has('can_create_assessments')) {
+            $pivot['can_create_assessments'] = $request->boolean('can_create_assessments');
+        }
+        $team->members()->updateExistingPivot($user->id, $pivot);
 
         $roleName = TeamMemberRole::where('slug', $validated['role'])->value('name');
 

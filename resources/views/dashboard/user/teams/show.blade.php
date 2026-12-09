@@ -26,7 +26,7 @@
             </p>
         </div>
         <div class="d-flex gap-2">
-            @if(auth()->user()->planHasFeature('create-assessments'))
+            @if($canManageAssessments)
                 <a href="{{ route('user.assessments.create', ['team_id' => $team->id]) }}" class="btn btn-success btn-sm">
                     <i class="fas fa-clipboard-plus"></i> New Assessment
                 </a>
@@ -103,7 +103,7 @@
             @else
                 <p class="text-muted mb-0">
                     This team hasn't completed an assessment yet.
-                    @if(auth()->user()->planHasFeature('create-assessments'))
+                    @if($canManageAssessments)
                         <a href="{{ route('user.assessments.create', ['team_id' => $team->id]) }}">Create one</a>
                         to see maturity data and areas of opportunity.
                     @endif
@@ -274,6 +274,7 @@
                                         <th>Name</th>
                                         <th>Email</th>
                                         <th>Role</th>
+                                        <th>Can create assessments</th>
                                         <th>Joined</th>
                                         @if ($isOwner)<th></th>@endif
                                     </tr>
@@ -284,13 +285,14 @@
                                         <td>{{ $team->owner->name ?? '—' }}</td>
                                         <td class="text-muted small">{{ $team->owner->email ?? '—' }}</td>
                                         <td><span class="badge bg-warning text-dark">Owner</span></td>
+                                        <td class="small text-body-secondary"><i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i> Always</td>
                                         <td class="text-muted small">{{ $team->created_at?->format('d M Y') ?? '—' }}</td>
                                         @if ($isOwner)<td></td>@endif
                                     </tr>
 
                                     @if ($team->members->isEmpty())
                                     <tr>
-                                        <td colspan="{{ $isOwner ? 5 : 4 }}" class="text-muted small text-center py-3">
+                                        <td colspan="{{ $isOwner ? 6 : 5 }}" class="text-muted small text-center py-3">
                                             No other members yet. Invite someone using the panel on the left.
                                         </td>
                                     </tr>
@@ -314,6 +316,24 @@
                                                 </form>
                                             @else
                                                 <span class="badge bg-secondary">{{ $memberRoles->firstWhere('slug', $member->pivot->role)?->name ?? ucfirst($member->pivot->role ?? 'member') }}</span>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @if ($isOwner)
+                                                <form method="POST" action="{{ route('user.teams.members.assessment-access', [$team->id, $member->id]) }}">
+                                                    @csrf @method('PATCH')
+                                                    <input type="hidden" name="can_create_assessments" value="0">
+                                                    <div class="form-check form-switch mb-0">
+                                                        <input class="form-check-input" type="checkbox" role="switch" name="can_create_assessments" value="1"
+                                                               id="can-create-{{ $member->id }}" @checked($member->pivot->can_create_assessments)
+                                                               onchange="this.form.submit()">
+                                                        <label class="form-check-label visually-hidden" for="can-create-{{ $member->id }}">Allow {{ $member->name }} to create assessments</label>
+                                                    </div>
+                                                </form>
+                                            @elseif ($member->pivot->can_create_assessments)
+                                                <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i><span class="visually-hidden">Yes</span>
+                                            @else
+                                                <span class="text-body-secondary">—</span>
                                             @endif
                                         </td>
                                         <td class="text-muted small">{{ $member->pivot->created_at?->format('d M Y') ?? '—' }}</td>
@@ -496,7 +516,7 @@
             <div class="card shadow-sm">
                 <div class="card-header bg-light d-flex justify-content-between align-items-center">
                     <strong><i class="fas fa-clipboard-list"></i> Assessments ({{ $team->assessments->count() }})</strong>
-                    @if (auth()->user()->planHasFeature('create-assessments'))
+                    @if ($canManageAssessments)
                         <a href="{{ route('user.assessments.create', ['team_id' => $team->id]) }}" class="btn btn-success btn-sm">
                             <i class="fas fa-plus"></i> New
                         </a>
