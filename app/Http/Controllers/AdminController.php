@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\RunDemoDataSeeder;
+use App\Models\Setting;
 use Database\Seeders\DemoDataSeeder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,11 +15,12 @@ class AdminController extends Controller
 {
     public function profile()
     {
-        return view("dashboard.admin.profile");
+        return view('dashboard.admin.profile');
     }
+
     public function settings()
     {
-        return view("dashboard.admin.settings", [
+        return view('dashboard.admin.settings', [
             'demoData' => DemoDataSeeder::status(),
             'demoDataQueued' => $this->demoDataJobQueued(),
         ]);
@@ -56,10 +58,25 @@ class AdminController extends Controller
      * (assessments, responses, subscriptions, etc.) via foreign keys, so
      * this is fast enough to run inline rather than queueing it.
      */
+    /**
+     * Admin → Settings → Live homepage: switch "/" between the Coming Soon
+     * page and the landing page.
+     */
+    public function updateHomepage(Request $request)
+    {
+        $live = $request->boolean('homepage_live');
+
+        Setting::updateOrCreate(['name' => 'homepage_live'], ['value' => $live]);
+
+        return redirect()->route('admin.settings')->with('success', $live
+            ? 'The landing page is now live at '.url('/').'.'
+            : 'The homepage is back to the Coming Soon page.');
+    }
+
     public function removeDemoData()
     {
         try {
-            $counts = (new DemoDataSeeder())->tearDown();
+            $counts = (new DemoDataSeeder)->tearDown();
         } catch (\RuntimeException $e) {
             // Refused because a real team would be cascade-deleted; see tearDown().
             return back()->with('error', $e->getMessage());
@@ -100,7 +117,7 @@ class AdminController extends Controller
         $admin = Auth::user(); // Get the currently logged-in admin
 
         // Check if the current password matches the one in the database
-        if (!Hash::check($request->current_password, $admin->password)) {
+        if (! Hash::check($request->current_password, $admin->password)) {
             return back()->withErrors(['current_password' => 'The current password is incorrect.']);
         }
 
@@ -121,7 +138,7 @@ class AdminController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . Auth::id(), // Validate unique email except for current user
+            'email' => 'required|email|unique:users,email,'.Auth::id(), // Validate unique email except for current user
         ]);
 
         $admin = Auth::user();
@@ -137,6 +154,4 @@ class AdminController extends Controller
             return back()->withErrors(['error' => 'An unexpected error occurred. Please try again later.']);
         }
     }
-
-
 }
