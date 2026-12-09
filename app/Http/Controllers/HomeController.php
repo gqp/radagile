@@ -2,28 +2,29 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Plan;
+use App\Models\Setting;
+use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
 {
     /**
-     * Create a new controller instance.
-     *
-     * @return void
+     * "/": the landing page once Admin → Settings → Live homepage is on,
+     * otherwise the Coming Soon page.
      */
-    public function __construct()
+    public function index(): View
     {
-        $this->middleware('auth')->except
-        ('index');
+        return Setting::get('homepage_live') ? $this->landing() : view('home');
     }
 
     /**
-     * Show the application dashboard.
-     *
-     * @return \Illuminate\Contracts\Support\Renderable
+     * The landing page regardless of the setting, so admins can preview it
+     * before going live (admin.homepage.preview).
      */
-    public function index()
+    public function landing(): View
     {
-        return view('home');
+        return view('landing', [
+            'plans' => Plan::cached()->where('is_active', true)->sortBy('price')->values(),
+        ]);
     }
 }

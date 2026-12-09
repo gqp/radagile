@@ -51,6 +51,35 @@
                                 </form>
                             </div>
 
+                            {{-- Live homepage toggle --}}
+                            <div class="mb-4">
+                                <form action="{{ route('admin.homepage.update') }}" method="POST"
+                                      id="homepageLiveToggleForm">
+                                    @csrf
+                                    <input type="hidden" name="homepage_live" value="0">
+                                    <div class="d-flex align-items-center">
+                                        <label for="homepageLiveToggle" class="me-3">
+                                            <strong>Live homepage</strong>
+                                            <br>
+                                            <small class="text-muted">
+                                                On: visitors to {{ url('/') }} see the landing page. Off: they see the Coming Soon page.
+                                                <a href="{{ route('admin.homepage.preview') }}" target="_blank" rel="noopener">Preview the landing page</a>
+                                            </small>
+                                        </label>
+                                        <div class="form-check form-switch ms-auto">
+                                            <input
+                                                    type="checkbox"
+                                                    class="form-check-input"
+                                                    id="homepageLiveToggle"
+                                                    name="homepage_live"
+                                                    value="1"
+                                                    {{ \App\Models\Setting::get('homepage_live') ? 'checked' : '' }}
+                                                    onchange="if (confirm(this.checked ? 'Make the landing page the live homepage?' : 'Switch the homepage back to Coming Soon?')) { document.getElementById('homepageLiveToggleForm').submit(); } else { this.checked = !this.checked; }">
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+
                             {{-- Notify Me System Toggle --}}
                             <div class="mb-4">
                                 <form action="{{ route('admin.notify-me.toggle-global') }}" method="POST"

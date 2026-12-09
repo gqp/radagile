@@ -9,11 +9,12 @@ class SettingsSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('settings')->insert([
-            ['name' => 'invite_only', 'value' => true], // Default: registration open without invites
-        ]);
-        DB::table('settings')->insert([
-            ['name' => 'notify_me', 'value' => true], // Default: registration open without invites
+        // insertOrIgnore: settings.name is unique, and migrations may already
+        // have added some of these rows (e.g. homepage_live).
+        DB::table('settings')->insertOrIgnore([
+            ['name' => 'invite_only', 'value' => true],
+            ['name' => 'notify_me', 'value' => true],
+            ['name' => 'homepage_live', 'value' => false], // Off: "/" shows Coming Soon
         ]);
     }
 }
