@@ -57,6 +57,8 @@ class AdminTeamController extends Controller
             'name' => 'required|string|max:255',
             'type' => ['required', Rule::in(array_keys(Team::TYPES))],
             'team_framework' => 'required|exists:team_frameworks,id',
+            'practices' => 'nullable|array',
+            'practices.*' => 'integer|exists:question_categories,id',
             'team_domain_id' => 'required|exists:team_domains,id',
             'description' => 'nullable|string',
             'owner_id' => 'required|exists:users,id',
@@ -71,6 +73,8 @@ class AdminTeamController extends Controller
             'description' => $validated['description'] ?? null,
             'owner_id' => $validated['owner_id'],
         ]);
+
+        $team->syncPractices($validated['practices'] ?? null);
 
         // Members are added from the team's page (Add Member).
         return redirect()
@@ -113,6 +117,8 @@ class AdminTeamController extends Controller
             'team_domain_id' => 'required|exists:team_domains,id',
             'team_framework_id' => 'required|exists:team_frameworks,id',
             'owner_id' => 'required|exists:users,id',
+            'practices' => 'nullable|array',
+            'practices.*' => 'integer|exists:question_categories,id',
             'team_members' => 'nullable|array',
             'team_members.*' => 'exists:users,id',
         ]);
@@ -126,6 +132,8 @@ class AdminTeamController extends Controller
             'owner_id' => $validated['owner_id'],
             'open_to_join_requests' => $request->boolean('open_to_join_requests'),
         ]);
+
+        $team->syncPractices($validated['practices'] ?? null);
 
         $team->members()->sync($validated['team_members'] ?? []);
 

@@ -56,6 +56,13 @@
 
                         <dt class="col-sm-5">Framework</dt>
                         <dd class="col-sm-7">{{ $team->framework->name ?? '—' }}</dd>
+                        <dt class="col-sm-5">Practices</dt>
+                        <dd class="col-sm-7">
+                            @foreach ($team->practices() as $practice)
+                                <span class="badge bg-light text-dark border fw-normal mb-1">{{ $practice->name }}</span>
+                            @endforeach
+                            <div class="small text-body-secondary">{{ $team->followsFrameworkPractices() ? 'Defaults for '.($team->framework->name ?? 'its framework') : 'Chosen by the team' }}</div>
+                        </dd>
 
                         <dt class="col-sm-5">Members</dt>
                         <dd class="col-sm-7">{{ $team->members->count() }}</dd>

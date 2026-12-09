@@ -189,8 +189,15 @@ PROMPT;
 
         $userNoteBlock = $userNote ? "\nAdditional focus requested by the user: {$userNote}" : '';
 
+        // Only the team's own practices (framework defaults or its choice).
+        if (!empty($team['practices'])) {
+            $categoryGuidance = 'This team practices: ' . implode(', ', $team['practices']) . '. '
+                . 'Every question must belong to one of these categories, spelled exactly as written; '
+                . 'do not use or invent any other category.';
+        }
+
         $existingCategoryNames = \App\Models\QuestionCategory::cached()->pluck('name');
-        $categoryGuidance = $existingCategoryNames->isNotEmpty()
+        $categoryGuidance ??= $existingCategoryNames->isNotEmpty()
             ? "Existing categories in the library: " . $existingCategoryNames->implode(', ') . ". "
                 . 'For new questions, reuse one of these exactly (same spelling) when the question genuinely fits one; '
                 . 'only invent a new short category label when none of the existing ones fit.'

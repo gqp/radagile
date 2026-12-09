@@ -59,6 +59,8 @@
             </select>
         </div>
 
+        <x-team-practices :team="$team" framework-select="team_framework_id" />
+
         <div class="mb-3 form-check">
             <input type="checkbox" class="form-check-input" id="open_to_join_requests" name="open_to_join_requests" value="1"
                    {{ old('open_to_join_requests', $team->open_to_join_requests) ? 'checked' : '' }}>

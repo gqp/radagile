@@ -48,6 +48,8 @@
                 @enderror
             </div>
 
+            <x-category-frameworks :category="$category" />
+
             <button type="submit" class="btn btn-primary">Update Category</button>
             <a href="{{ route('admin.question-categories.index') }}" class="btn btn-secondary">Back</a>
         </form>

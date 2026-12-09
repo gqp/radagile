@@ -208,5 +208,56 @@ class Team extends Model
         return $this->belongsTo(TeamFramework::class, 'team_framework_id');
     }
 
+    /**
+     * Practices the team chose that differ from its framework's defaults.
+     * Empty = the team follows its framework's defaults (see practices()).
+     */
+    public function practiceOverrides(): BelongsToMany
+    {
+        return $this->belongsToMany(QuestionCategory::class, 'question_category_team');
+    }
+
+    /**
+     * The practices (question categories) this team's assessments draw on:
+     * its own choice if it made one, otherwise its framework's defaults.
+     *
+     * @return \Illuminate\Support\Collection<int, QuestionCategory>
+     */
+    public function practices(): \Illuminate\Support\Collection
+    {
+        $chosen = $this->practiceOverrides()->orderBy('name')->get();
+
+        return $chosen->isNotEmpty()
+            ? $chosen
+            : QuestionCategory::defaultForFramework($this->team_framework_id)->orderBy('name')->get();
+    }
+
+    /** @return array<int, int> */
+    public function practiceIds(): array
+    {
+        return $this->practices()->pluck('id')->map(fn ($id) => (int) $id)->all();
+    }
+
+    public function followsFrameworkPractices(): bool
+    {
+        return ! $this->practiceOverrides()->exists();
+    }
+
+    /**
+     * Save the team's practices. Matching its framework's defaults (or
+     * nothing chosen) stores nothing, so the team keeps following the
+     * defaults as they change.
+     *
+     * @param  array<int, int|string>|null  $categoryIds
+     */
+    public function syncPractices(?array $categoryIds): void
+    {
+        $ids = collect($categoryIds ?? [])->map(fn ($id) => (int) $id)->filter()->unique()->sort()->values();
+        $defaults = QuestionCategory::defaultForFramework($this->team_framework_id)
+            ->pluck('id')->map(fn ($id) => (int) $id)->sort()->values();
+
+        $this->practiceOverrides()->sync($ids->isEmpty() || $ids->all() === $defaults->all() ? [] : $ids->all());
+    }
+
 
 }
