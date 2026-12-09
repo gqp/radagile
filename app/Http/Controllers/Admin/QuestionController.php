@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests\StoreQuestionRequest;
 use App\Http\Requests\UpdateQuestionRequest;
 use App\Models\Tag;
+use App\Models\TeamFramework;
 use App\Services\AiQuestionGenerator;
 use Illuminate\Support\Facades\DB;
 class QuestionController extends Controller
@@ -64,7 +65,8 @@ class QuestionController extends Controller
     {
         $categories = QuestionCategory::cached(); // Fetch all categories to be used in the form
         $tags = Tag::cached(); // Fetch all existing tags to populate in the form
-        return view('dashboard.admin.questions.create', compact('categories', 'tags'));
+        $frameworks = TeamFramework::cached(); // AI "framework context" options
+        return view('dashboard.admin.questions.create', compact('categories', 'tags', 'frameworks'));
     }
 
     public function store(StoreQuestionRequest $request)

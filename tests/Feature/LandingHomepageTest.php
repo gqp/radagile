@@ -36,6 +36,7 @@ class LandingHomepageTest extends TestCase
             ->assertOk()
             ->assertSee('Stop doing agile.')
             ->assertSee('aria-roledescription="carousel"', false)
+            ->assertSee('Create an assessment')
             ->assertSee(route('register'))
             ->assertDontSee('Coming Soon');
     }

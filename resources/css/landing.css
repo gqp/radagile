@@ -219,6 +219,10 @@ body.landing {
 .l-h2 { font-size: clamp(30px, 3.6vw, 44px); font-weight: 600; letter-spacing: -.01em; line-height: 1.15; }
 .l-intro { margin: 12px 0 40px !important; font-size: 19px; color: var(--muted); max-width: 36em; }
 .l-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+/* How it works: 4 across, 2x2 on tablets, stacked on phones (no 3+1 orphan) */
+.l-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .l-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .l-grid--4 { grid-template-columns: minmax(0, 1fr); } }
 .l-card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 12px; }
 .l-card h3 { font-size: 22px; font-weight: 600; }
 .l-card p { color: var(--muted); }
