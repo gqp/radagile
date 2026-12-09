@@ -66,6 +66,31 @@
         </div>
     </div>
 
+    {{-- AI: what should we work on next? --}}
+    @php
+        $aiFeedback = \App\Services\Ai\ResultsFeedback::saved($assessment);
+        $aiFeedbackOffered = \App\Services\Ai\ResultsFeedback::offered(auth()->user());
+    @endphp
+    @if ($aiFeedback || $aiFeedbackOffered)
+        <div class="card shadow-sm mb-4 border-primary" id="ai-feedback">
+            <div class="card-header bg-primary text-white d-flex align-items-center gap-2">
+                <i class="bi bi-stars" aria-hidden="true"></i>
+                <strong>What should we work on next?</strong>
+            </div>
+            <div class="card-body" id="ai-feedback-body" aria-live="polite">
+                @if ($aiFeedback)
+                    @include('dashboard.user.assessments.partials.ai-feedback', ['feedback' => $aiFeedback])
+                @else
+                    <p class="mb-3">Get a short, practical read of these results: your team's strengths, the 2–3 areas worth focusing on next, and questions for your next retro. It uses only scores, never names or comments, and the whole team sees the same feedback.</p>
+                    <button type="button" class="btn btn-primary" id="ai-feedback-btn" data-url="{{ route('user.assessments.feedback', $assessment) }}">
+                        <i class="bi bi-stars" aria-hidden="true"></i> Get AI feedback
+                    </button>
+                    <x-ai-uses-left class="text-body-secondary ms-2" />
+                @endif
+            </div>
+        </div>
+    @endif
+
     {{-- Radar Chart --}}
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-light d-flex justify-content-between align-items-center">
@@ -131,6 +156,28 @@
 @push('scripts')
 @include('layouts.partials.chartjs')
 <script>
+    (function () {
+        const btn = document.getElementById('ai-feedback-btn');
+        if (!btn) return;
+        btn.addEventListener('click', async () => {
+            const body = document.getElementById('ai-feedback-body');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Reading your results…';
+            try {
+                const res = await fetch(btn.dataset.url, { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' } });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || (res.status === 429 ? 'Too many requests. Please wait a moment.' : 'Something went wrong. Please try again.'));
+                body.innerHTML = data.html; // rendered and escaped by Blade
+            } catch (err) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-stars" aria-hidden="true"></i> Try again';
+                let msg = body.querySelector('.ai-feedback-error');
+                if (!msg) { msg = document.createElement('div'); msg.className = 'ai-feedback-error small text-danger mt-2'; body.append(msg); }
+                msg.textContent = err.message;
+            }
+        });
+    })();
+
     const labels = @json($categories);
     const memberData = @json($memberData);
     const externalData = @json($externalData);
