@@ -21,7 +21,7 @@ class AdminTeamController extends Controller
      */
     public function index()
     {
-        $query = Team::with(['owner', 'members', 'domain', 'team_frameq']);
+        $query = Team::with(['owner', 'members', 'domain', 'framework']);
         $this->applySearch($query, ['name', 'description', 'owner.name']);
         $this->applySort($query, ['name', 'created_at'], 'created_at', 'desc');
         $teams = $query->paginate(15)->withQueryString();
@@ -80,7 +80,7 @@ class AdminTeamController extends Controller
 
     public function show($id)
     {
-        $team = Team::with(['owner', 'members', 'domain', 'team_frameq', 'assessments.questions', 'assessments.results'])->findOrFail($id);
+        $team = Team::with(['owner', 'members', 'domain', 'framework', 'assessments.questions', 'assessments.results'])->findOrFail($id);
         return view('dashboard.admin.teams.show', compact('team'));
     }
 

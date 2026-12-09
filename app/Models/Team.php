@@ -24,9 +24,8 @@ class Team extends Model
         'name',
         'description',
         'type', // visibility: 'private' (default) or 'public', see TYPES
-        'framework',
         'team_domain_id', // References the `team_domains` table
-        'team_framework_id',   // References the `team_types` table
+        'team_framework_id',   // References the `team_frameworks` table
         'owner_id',
         'open_to_join_requests',
     ];
@@ -204,7 +203,7 @@ class Team extends Model
         return $this->belongsTo(TeamDomain::class, 'team_domain_id');
     }
 
-    public function team_frameq()
+    public function framework(): BelongsTo
     {
         return $this->belongsTo(TeamFramework::class, 'team_framework_id');
     }

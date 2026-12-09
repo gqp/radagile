@@ -18,7 +18,7 @@
             <h2 class="mb-1">{{ $team->name }}</h2>
             <p class="text-muted mb-0">
                 <span class="badge bg-secondary me-1">{{ $team->domain->name ?? '—' }}</span>
-                <span class="badge bg-info text-dark">{{ $team->team_frameq->name ?? '—' }}</span>
+                <span class="badge bg-info text-dark">{{ $team->framework->name ?? '—' }}</span>
                 <x-team-visibility :team="$team" class="ms-1" />
                 @if($isOwner)
                     <span class="badge bg-warning text-dark ms-1">Owner</span>
@@ -139,7 +139,7 @@
                         <dt class="col-sm-5">Domain</dt>
                         <dd class="col-sm-7">{{ $team->domain->name ?? '—' }}</dd>
                         <dt class="col-sm-5">Framework</dt>
-                        <dd class="col-sm-7">{{ $team->team_frameq->name ?? '—' }}</dd>
+                        <dd class="col-sm-7">{{ $team->framework->name ?? '—' }}</dd>
                         <dt class="col-sm-5">Members</dt>
                         <dd class="col-sm-7">{{ $team->members->count() }}</dd>
                         <dt class="col-sm-5">Created</dt>

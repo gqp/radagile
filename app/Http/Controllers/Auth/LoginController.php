@@ -60,9 +60,6 @@ class LoginController extends Controller
                 'last_login_at' => now(),
             ]);
 
-            // Clear permissions cache (Spatie)
-            app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
-
             return $this->authenticated($request, $user);
         }
 
@@ -75,9 +72,6 @@ class LoginController extends Controller
     public function logout(Request $request)
     {
         $user = auth()->user();
-
-        // Clear permission cache for the user (Spatie)
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         // Perform logout
         auth()->logout();

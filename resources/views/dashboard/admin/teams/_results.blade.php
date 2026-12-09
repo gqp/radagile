@@ -24,7 +24,7 @@
                     <td><strong>{{ $team->name }}</strong></td>
                     <td class="text-muted small">{{ $team->description }}</td>
                     <td><x-team-visibility :team="$team" /></td>
-                    <td class="text-muted small">{{ $team->team_frameq?->name ?? 'N/A' }}</td>
+                    <td class="text-muted small">{{ $team->framework?->name ?? 'N/A' }}</td>
                     <td class="text-muted small">{{ $team->domain ? ucfirst($team->domain->name) : 'N/A' }}</td>
                     <td>{{ $team->owner->name }}</td>
                     <td class="text-center">{{ $team->members->count() }}</td>
