@@ -25,6 +25,7 @@ class FrameworkAgnosticTest extends TestCase
 
     public function test_ai_question_generator_offers_the_admin_managed_frameworks(): void
     {
+        config(['services.anthropic.api_key' => 'test-key']); // AI panel only shows with a key
         TeamFramework::create(['name' => 'Nexus']);
         $admin = User::role('Admin')->firstOrFail();
 

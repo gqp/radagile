@@ -116,7 +116,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['web', 'auth', 'verified', '
         'edit' => 'admin.roles.edit',
         'update' => 'admin.roles.update',
         'destroy' => 'admin.roles.destroy',
-    ]);
+    ])->except(['show']);
 
     // ---- User Management ----
     Route::get('/manage-users', [UserController::class, 'manage'])->name('admin.users.index');
@@ -148,7 +148,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['web', 'auth', 'verified', '
         'edit' => 'admin.team-domains.edit',
         'update' => 'admin.team-domains.update',
         'destroy' => 'admin.team-domains.destroy',
-    ]);
+    ])->except(['show']);
 
     Route::resource('team-member-roles', AdminTeamMemberRoleController::class)->names([
         'index'   => 'admin.team-member-roles.index',
@@ -157,7 +157,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['web', 'auth', 'verified', '
         'edit'    => 'admin.team-member-roles.edit',
         'update'  => 'admin.team-member-roles.update',
         'destroy' => 'admin.team-member-roles.destroy',
-    ]);
+    ])->except(['show']);
 
     Route::resource('team-frameworks', TeamFrameworksController::class)->names([
         'index' => 'admin.team-frameworks.index',
@@ -166,7 +166,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['web', 'auth', 'verified', '
         'edit' => 'admin.team-frameworks.edit',
         'update' => 'admin.team-frameworks.update',
         'destroy' => 'admin.team-frameworks.destroy',
-    ]);
+    ])->except(['show']);
 
     // Admin Team Members Management ({member} is the member's user id)
     Route::group(['prefix' => 'teams/{team}/members', 'as' => 'admin.teams.members.', 'where' => ['member' => '[0-9]+']], function () {
@@ -216,7 +216,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['web', 'auth', 'verified', '
         'edit' => 'admin.tags.edit',
         'update' => 'admin.tags.update',
         'destroy' => 'admin.tags.destroy',
-    ]);
+    ])->except(['show']);
 
     // ---- Admin Notify Me Routes ----
     Route::get('/admin/notify-me', [AdminNotifyController::class, 'index'])->name('admin.notify-me');
