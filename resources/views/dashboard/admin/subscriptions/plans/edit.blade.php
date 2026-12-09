@@ -54,12 +54,21 @@
 
                             {{-- Stripe Price ID --}}
                             <div class="mb-3">
-                                <label for="stripe_price_id" class="form-label">Stripe Price ID <small class="text-muted">(leave blank for free plan)</small></label>
-                                <input type="text" name="stripe_price_id" id="stripe_price_id" class="form-control"
-                                       value="{{ old('stripe_price_id', $plan->stripe_price_id) }}" placeholder="price_1ABC...">
-                                @error('stripe_price_id')
-                                <small class="text-danger">{{ $message }}</small>
-                                @enderror
+                                <span class="form-label d-block">Stripe</span>
+                                @if (! \App\Services\StripePlanSync::sellable($plan))
+                                    <span class="text-body-secondary small">Not sold through Stripe (free or lifetime). Switch to a paid monthly or yearly plan to sell it.</span>
+                                @elseif ($plan->stripe_price_id)
+                                    <span class="badge bg-success">Synced</span>
+                                    <span class="badge bg-light text-dark border">{{ $plan->stripe_livemode ? 'Live' : 'Test' }} mode</span>
+                                    <code class="small ms-1">{{ $plan->stripe_price_id }}</code>
+                                    @if ($url = \App\Services\StripePlanSync::dashboardUrl($plan))
+                                        <a href="{{ $url }}" target="_blank" rel="noopener" class="small ms-1">View in Stripe</a>
+                                    @endif
+                                    <div class="form-text">Saving updates Stripe. Changing the price or interval creates a new Stripe price; existing subscribers keep the price they bought.</div>
+                                @else
+                                    <span class="badge bg-warning text-dark">Not synced yet</span>
+                                    <div class="form-text">Saving will create it in Stripe.</div>
+                                @endif
                             </div>
 
                             {{-- Limits --}}

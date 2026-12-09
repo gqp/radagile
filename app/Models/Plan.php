@@ -18,6 +18,8 @@ class Plan extends Model
         'interval',
         'is_active',
         'stripe_price_id',
+        'stripe_product_id',
+        'stripe_livemode',
         'max_teams',
         'max_members',
         'features',
@@ -26,6 +28,7 @@ class Plan extends Model
     protected $casts = [
         'is_active' => 'boolean',
         'features' => 'array',
+        'stripe_livemode' => 'boolean',
     ];
 
     /**
