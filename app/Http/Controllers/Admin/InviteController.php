@@ -74,22 +74,18 @@ class InviteController extends Controller
 
         $successfulEmails = []; // Track successful emails
         $failedEmails = []; // Track failed emails
+        $alreadyRegistered = []; // Emails that already have an account
 
         // Batch-fetch registered users up front instead of one query per email.
         $registeredUsers = User::whereIn('email', $emails)->get()->keyBy('email');
 
         foreach ($emails as $email) {
             try {
-                // Check if the email belongs to a registered user
-                $registeredUser = $registeredUsers->get($email);
-
-                if ($registeredUser) {
-                    // If the user is registered, send a TeamInviteNotification
-                    $teamName = 'Your Team Name'; // Replace this with your logic to determine the team name
-                    $acceptUrl = route('team.invitation.accept', ['email' => $email]); // Replace with your accept URL logic
-
-                    Mail::to($email)->queue(new TeamInviteNotification(null, $teamName, $acceptUrl)); // No invite code needed
-                    $this->notifyInApp($registeredUser); // Notify in-app
+                if ($registeredUsers->has($email)) {
+                    // A sign-up invite is pointless for someone with an account.
+                    // Adding people to teams happens on the team's admin page.
+                    $alreadyRegistered[] = $email;
+                    continue;
                 } else {
                     // If the user is not registered, create an invite and store the email
                     $inviteCode = Str::random(10); // Generate unique invite code
@@ -123,20 +119,12 @@ class InviteController extends Controller
             session()->flash('error', 'Failed to send invitations to: ' . implode(', ', $failedEmails));
         }
 
-        return redirect()->back();
-    }
+        if (!empty($alreadyRegistered)) {
+            session()->flash('info', 'No invite sent to ' . implode(', ', $alreadyRegistered)
+                . ': they already have an account. To add them to a team, use Add Member on the team\'s page.');
+        }
 
-    /**
-     * Notify a registered user in-app about the team invitation.
-     */
-    protected function notifyInApp(User $user)
-    {
-        // Replace with your app's logic for creating in-app notifications
-        $user->notifications()->create([
-            'message' => 'You have been invited to join a team.',
-            'type' => 'team_invitation',
-            'data' => [], // Additional data if needed
-        ]);
+        return redirect()->back();
     }
 
 

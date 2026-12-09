@@ -246,7 +246,7 @@ class UserTeamController extends Controller
                 new \App\Mail\TeamInviteNotification(
                     $invitation->code,
                     $team->name,
-                    route('user.teams.invite.accept', $invitation->code)
+                    route('user.teams.invite.show', $invitation->code)
                 )
             );
 

@@ -60,8 +60,6 @@ class AdminTeamController extends Controller
             'team_domain_id' => 'required|exists:team_domains,id',
             'description' => 'nullable|string',
             'owner_id' => 'required|exists:users,id',
-            'team_members' => 'nullable|array',
-            'team_members.*' => 'email',
         ]);
 
         // Create the team
@@ -74,41 +72,10 @@ class AdminTeamController extends Controller
             'owner_id' => $validated['owner_id'],
         ]);
 
-        // Process each invited member email — batch-fetch registered users up
-        // front instead of one query per email.
-        $emails = $validated['team_members'] ?? [];
-        $registeredUsers = User::whereIn('email', $emails)->get()->keyBy('email');
-
-        foreach ($emails as $email) {
-            $registeredUser = $registeredUsers->get($email);
-
-            if ($registeredUser) {
-                // Send invitation to registered user
-                $acceptUrl = route('team.invitation.accept', ['team' => $team->id, 'user' => $registeredUser->id]);
-                Mail::to($email)->queue(new RegisteredUserInviteNotification($team->name, $acceptUrl));
-
-                // Optionally attach the user to the team with a pending role
-                $team->members()->attach($registeredUser->id, ['role' => 'pending']);
-            } else {
-                // Send invitation to non-registered user
-                $inviteCode = Str::random(10);
-                $registrationUrl = route('register') . "?invite_code={$inviteCode}";
-
-                Invite::create([
-                    'code' => $inviteCode,
-                    'created_by' => $validated['owner_id'],
-                    'email' => $email,
-                    'max_uses' => 1,
-                    'is_active' => true,
-                ]);
-
-                Mail::to($email)->queue(new InviteNotification($inviteCode, $registrationUrl));
-            }
-        }
-
+        // Members are added from the team's page (Add Member).
         return redirect()
-            ->route('admin.teams.index')
-            ->with('success', 'Team created and invites sent successfully!');
+            ->route('admin.teams.show', $team)
+            ->with('success', 'Team created. Use Add Member to add people to it.');
     }
 
     public function show($id)
