@@ -19,12 +19,12 @@ use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
-    use Sortable, Searchable;
+    use Searchable, Sortable;
 
     public function toggleActive($id)
     {
         $user = User::findOrFail($id); // Find user
-        $user->is_active = !$user->is_active; // Toggle `is_active`
+        $user->is_active = ! $user->is_active; // Toggle `is_active`
         $user->save(); // Save changes
 
         return redirect()->route('admin.users.index')->with('success', 'User status updated successfully.');
@@ -33,9 +33,9 @@ class UserController extends Controller
     public function profile()
     {
         $user = Auth::user(); // Get the currently authenticated user
+
         return view('dashboard.user.profile', compact('user')); // Pass user data to the profile view
     }
-
 
     public function create()
     {
@@ -45,9 +45,8 @@ class UserController extends Controller
         $roles = Cache::remember('admin_roles', now()->addHour(), fn () => Role::all());
 
         // Pass the $plans variable to the view
-        return view('dashboard.admin.users.create', compact('plans','permissions','roles'));
+        return view('dashboard.admin.users.create', compact('plans', 'permissions', 'roles'));
     }
-
 
     public function store(Request $request)
     {
@@ -71,7 +70,7 @@ class UserController extends Controller
             $password = $request->password ?: Str::random(12);
 
             // Set force_password_reset based on the type of user and password entry
-            $forcePasswordReset = (!$isTestUser && !$request->filled('password')) || ($isTestUser && !$request->filled('password'));
+            $forcePasswordReset = (! $isTestUser && ! $request->filled('password')) || ($isTestUser && ! $request->filled('password'));
 
             // Step 3: Create the User
             $user = User::create([
@@ -114,6 +113,7 @@ class UserController extends Controller
                 ->with('success', 'User created successfully.');
         } catch (\Exception $e) {
             \Log::error('User Creation Failed:', ['error' => $e->getMessage()]);
+
             return redirect()->back()->withErrors(['error' => 'There was an issue creating the user.']);
         }
     }
@@ -131,7 +131,7 @@ class UserController extends Controller
         $role = $user->roles->first();
 
         // Pass user and plans to the view
-        return view('dashboard.admin.users.edit', compact('user','plans', 'roles', 'role', 'permissions'));
+        return view('dashboard.admin.users.edit', compact('user', 'plans', 'roles', 'role', 'permissions'));
     }
 
     public function update(Request $request, $id)
@@ -140,7 +140,7 @@ class UserController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
+            'email' => 'required|email|unique:users,email,'.$user->id,
             'password' => ['nullable', 'string', 'confirmed', Password::defaults()],
             'subscription' => 'nullable|integer|exists:plans,id',
             'role' => 'nullable|string|exists:roles,name',
@@ -179,7 +179,7 @@ class UserController extends Controller
             }
         }
 
-       if ($request->filled('role')) {
+        if ($request->filled('role')) {
             $user->syncRoles([$request->role]);
         }
 
@@ -189,7 +189,7 @@ class UserController extends Controller
     public function manage()
     {
         // Check if the authenticated user has the 'Admin' role
-        if (!auth()->user()->hasRole('Admin')) {
+        if (! auth()->user()->hasRole('Admin')) {
             abort(403, 'Access denied');
         }
 
@@ -227,12 +227,12 @@ class UserController extends Controller
         $user = Auth::user();
 
         $request->validate([
-            'email' => 'required|email|exists:users,email',
+            'current_password' => 'required',
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ]);
 
         // Check if the current password matches
-        if (!Hash::check($request->current_password, $user->password)) {
+        if (! Hash::check($request->current_password, $user->password)) {
             return back()->withErrors(['current_password' => 'The current password you entered is incorrect.']);
         }
 
@@ -257,6 +257,7 @@ class UserController extends Controller
 
         return back()->with('success', 'Name updated successfully.');
     }
+
     public function showPasswordResetForm(Request $request)
     {
         $token = $request->route('token'); // Retrieve token from the route (if applicable)
@@ -283,7 +284,7 @@ class UserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . Auth::id(), // Validate unique email except for current user
+            'email' => 'required|email|unique:users,email,'.Auth::id(), // Validate unique email except for current user
         ]);
 
         $user = Auth::user();
@@ -299,6 +300,4 @@ class UserController extends Controller
             return back()->withErrors(['error' => 'An unexpected error occurred. Please try again later.']);
         }
     }
-
-
 }

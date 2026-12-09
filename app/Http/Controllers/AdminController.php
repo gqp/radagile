@@ -144,10 +144,22 @@ class AdminController extends Controller
         $admin = Auth::user();
 
         try {
+            $emailChanged = strcasecmp($admin->email, $request->email) !== 0;
+
             $admin->update([
                 'name' => $request->name,
                 'email' => $request->email,
             ]);
+
+            // A new address must be verified before it's trusted for logins,
+            // invites and password resets.
+            if ($emailChanged) {
+                $admin->forceFill(['email_verified_at' => null])->save();
+                $admin->sendEmailVerificationNotification();
+
+                return redirect()->route('verification.notice')
+                    ->with('resent', true);
+            }
 
             return back()->with('success', 'Profile updated successfully!');
         } catch (\Exception $e) {

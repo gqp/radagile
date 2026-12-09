@@ -83,7 +83,7 @@
                             </h5>
                             <hr>
 
-                            <form action="{{ route('admin.updatePassword') }}" method="POST">
+                            <form action="{{ route('user.updatePassword') }}" method="POST">
                                 @csrf
                                 @method('PUT')
 

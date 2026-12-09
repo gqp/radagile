@@ -20,7 +20,8 @@
         </div>
     @endif
 
-    {{-- AI Generation Panel --}}
+    {{-- AI Generation Panel (only when an Anthropic key is configured) --}}
+    @if (filled(config('services.anthropic.api_key')))
     <div class="card shadow-sm mb-4 border-primary">
         <div class="card-header bg-primary text-white d-flex align-items-center gap-2">
             <i class="fas fa-robot"></i>
@@ -69,6 +70,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     {{-- Question Form --}}
     <div class="card shadow-sm">
