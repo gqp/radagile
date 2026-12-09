@@ -53,6 +53,7 @@ Self-managed DigitalOcean droplet at 137.184.2.45 (`ssh root@…`; Ubuntu 22.04,
 - `composer.json` pins `config.platform.php` to 8.5.0 to match production. Don't commit a lock that needs a newer PHP than the server runs; raise the pin only after upgrading the server.
 - PHP packages: the old `ppa:ondrej/php` is frozen and was removed (2026-12-09); `/etc/apt/sources.list.d/php.sources` points at packages.sury.org. Free support for PHP 8.5 on Ubuntu 22.04 ends **June 2027**: upgrade the Droplet to Ubuntu 24.04 (or 26.04) before then, then run `dpkg-reconfigure debsuryorg-repository-php` to update the repo's suite.
 - Never call `env()` outside `config/`: config is cached in production, so it would return null.
+- After editing production `.env` (e.g. `LEGAL_*`), run `php artisan config:cache`, `chown -R larasail:www-data bootstrap/cache` and `systemctl reload php8.5-fpm`. OPcache runs with `validate_timestamps=0`, so without the reload the old cached config keeps being served. Back up `.env` to `/root/backups/` first.
 - Seeders never run in production. Reference data the app needs there (e.g. team member roles) must be added by a migration that inserts missing rows without overwriting edits, like `2026_12_08_000001_insert_default_team_member_roles`.
 - Other files in `deploy/` (nginx, PHP ini) are reference only; nothing applies them automatically.
 
