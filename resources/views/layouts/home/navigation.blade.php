@@ -2,7 +2,7 @@
     <div class="container">
         {{-- Brand/Logo --}}
         <a class="navbar-brand" href="{{ route('home') }}">
-            <img src="{{ asset('imgs/logo-purple.png') }}" alt="Logo" class="img-fluid" style="max-height: 80px;">
+            <img src="{{ asset('imgs/brand/radagile-horizontal-color.svg') }}" alt="radagile.com" class="img-fluid" style="max-height: 44px;">
         </a>
 
         {{-- Navbar Toggler --}}

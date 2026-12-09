@@ -1,7 +1,7 @@
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <a href="{{ route('dashboard') }}" class="brand-link">
         <span class="brand-text font-weight-light">
-            <img src="{{ asset('imgs/logo-purple.png') }}" alt="Logo" class="img-fluid" style="max-height: 80px;">
+            <img src="{{ asset('imgs/brand/radagile-horizontal-color-reversed.svg') }}" alt="radagile.com" class="img-fluid d-block mx-auto" style="max-width: 170px;">
         </span>
     </a>
 

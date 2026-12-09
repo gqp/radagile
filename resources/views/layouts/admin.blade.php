@@ -9,6 +9,8 @@
 
     <title>{{ config('app.name', 'Radagile.com - A New Era of Team Growth') }}</title>
 
+    @include('layouts.partials.favicons')
+
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
