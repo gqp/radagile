@@ -50,11 +50,9 @@
                     <label class="form-label fw-semibold">Framework context</label>
                     <select id="ai-framework" class="form-select">
                         <option value="">— General —</option>
-                        <option value="Scrum">Scrum</option>
-                        <option value="Kanban">Kanban</option>
-                        <option value="SAFe">SAFe</option>
-                        <option value="XP (Extreme Programming)">XP</option>
-                        <option value="Shape Up">Shape Up</option>
+                        @foreach ($frameworks as $fw)
+                            <option value="{{ $fw->name }}">{{ $fw->name }}</option>
+                        @endforeach
                     </select>
                 </div>
             </div>

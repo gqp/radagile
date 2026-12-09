@@ -179,7 +179,7 @@
         <div class="l-card">
             <span class="l-step">1</span>
             <h3>Set up your team</h3>
-            <p>Pick Scrum or Kanban, invite people as leads, members or observers, and keep the team private or make it public.</p>
+            <p>Choose the way your team works, from Scrum and Kanban to SAFe or your own hybrid. Invite people as leads, members or observers, and keep the team private or make it public.</p>
         </div>
         <div class="l-card">
             <span class="l-step">2</span>
@@ -216,7 +216,7 @@
         </div>
         <div class="l-feature">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
-            <div><h3>Scrum or Kanban</h3><p>Questions follow the way your team actually runs, across product, design, development, DevOps and marketing.</p></div>
+            <div><h3>Any agile framework</h3><p>Scrum, Kanban, Scrumban, SAFe, XP, LeSS or a hybrid of your own: questions follow the way your team actually works, across product, design, development, DevOps and marketing.</p></div>
         </div>
         <div class="l-feature">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
