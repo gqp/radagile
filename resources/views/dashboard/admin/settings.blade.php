@@ -131,6 +131,7 @@
                                         <div class="form-check form-switch mb-2 ms-4">
                                             <input class="form-check-input" type="checkbox" role="switch" name="ai_feature_{{ $feature['key'] }}" value="1" id="ai_feature_{{ $feature['key'] }}" @checked($feature['on'])>
                                             <label class="form-check-label" for="ai_feature_{{ $feature['key'] }}">{{ $feature['label'] }}</label>
+                                            @if ($feature['help'])<div class="form-text mt-0">{{ $feature['help'] }}</div>@endif
                                         </div>
                                     @endforeach
                                     <button type="submit" class="btn btn-primary btn-sm mt-2">Save AI settings</button>
@@ -140,10 +141,10 @@
                                     <div class="col-sm-6">
                                         <div class="border rounded-3 p-3 h-100">
                                             <div class="small text-body-secondary">This month</div>
-                                            <div class="fs-4 fw-semibold">{{ number_format($ai['usesThisMonth']) }} uses</div>
-                                            <div class="small text-body-secondary">≈ ${{ number_format($ai['costThisMonth'], 2) }} estimated cost</div>
+                                            <div class="fs-4 fw-semibold">{{ number_format($ai['usesThisMonth']) }} {{ Str::plural('use', $ai['usesThisMonth']) }}</div>
+                                            <div class="small text-body-secondary">≈ {{ \App\Services\Ai\Ai::money($ai['costThisMonth']) }} estimated cost</div>
                                             @foreach ($ai['byFeature'] as $row)
-                                                <div class="small mt-1">{{ \App\Services\Ai\Ai::FEATURES[$row->feature] ?? $row->feature }}: {{ $row->uses }} (≈ ${{ number_format($row->cost, 3) }})</div>
+                                                <div class="small mt-1">{{ \App\Services\Ai\Ai::FEATURES[$row->feature] ?? $row->feature }}: {{ $row->uses }} {{ Str::plural('use', $row->uses) }} (≈ {{ \App\Services\Ai\Ai::money((float) $row->cost) }})</div>
                                             @endforeach
                                         </div>
                                     </div>
