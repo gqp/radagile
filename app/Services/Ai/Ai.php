@@ -31,12 +31,14 @@ class Ai
     public const FEATURES = [
         'questions' => 'Question drafting',
         'explain' => 'Explain this question',
+        'feedback' => 'Results feedback',
     ];
 
     /** Longer explanation shown under each feature switch in admin. */
     public const FEATURE_HELP = [
         'questions' => 'Single AI questions and full assessment drafts.',
         'explain' => 'Plain-language help with a question while someone takes an assessment, for their team\'s framework and domain. Shared between similar teams, so it\'s nearly free.',
+        'feedback' => 'What should we work on next? on the results page: strengths, focus areas and next steps from the team\'s scores. Made once per assessment and shared with the team.',
     ];
 
     /** Dollar amount for small AI costs: "$0.00028", "$0.42", "$12.50". */

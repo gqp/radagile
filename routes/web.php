@@ -328,6 +328,7 @@ Route::prefix('user/assessments')
         Route::post('/{assessment}/questions/{question}/explain', [AssessmentResponseController::class, 'explain'])->name('user.assessments.questions.explain')->middleware('throttle:20,1');
         Route::post('/{assessment}/responses',                    [AssessmentResponseController::class, 'store'])->name('user.assessments.responses.store');
         Route::get('/{assessment}/results',                       [AssessmentResultController::class, 'show'])->name('user.assessments.results');
+        Route::post('/{assessment}/feedback',                     [AssessmentResultController::class, 'feedback'])->name('user.assessments.feedback')->middleware('throttle:10,1');
     });
 
 // ----------------- Misc Subscription Routes -----------------
