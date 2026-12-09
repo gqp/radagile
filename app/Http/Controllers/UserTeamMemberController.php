@@ -171,10 +171,6 @@ class UserTeamMemberController extends Controller
             'expires_in' => 'required|in:1,3,7,14,30,0',
         ]);
 
-        if (!auth()->user()->planHasFeature('team-invitations')) {
-            return back()->with('error', 'Team invitations are not available on your current plan. Please upgrade.');
-        }
-
         // Registered users should be added via search, not email invite
         if (User::where('email', $validated['email'])->exists()) {
             return back()->with('error', 'That email belongs to a registered Radagile user. Use the search box above to add them directly.');

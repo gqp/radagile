@@ -102,7 +102,7 @@ class OwnerTeamRolesTest extends TestCase
         Mail::fake();
         $plan = Plan::create([
             'name' => 'Teams Plan', 'description' => 'Test plan', 'price' => 0, 'interval' => 'monthly',
-            'is_active' => true, 'max_members' => 10, 'features' => ['team-invitations'],
+            'is_active' => true, 'max_members' => 10,
         ]);
         Subscription::create(['user_id' => $this->owner->id, 'plan_id' => $plan->id, 'starts_at' => now(), 'is_active' => true]);
 
@@ -126,5 +126,29 @@ class OwnerTeamRolesTest extends TestCase
                 'email' => 'new.person@example.com', 'role' => 'coach', 'expires_in' => 7,
             ])
             ->assertSessionHasErrors('role');
+    }
+
+    public function test_owner_on_a_plan_without_features_can_invite_by_email(): void
+    {
+        Mail::fake();
+        $plan = Plan::create([
+            'name' => 'Bare Plan', 'description' => 'No features', 'price' => 0, 'interval' => 'free',
+            'is_active' => true, 'max_members' => 10, 'features' => null,
+        ]);
+        Subscription::create(['user_id' => $this->owner->id, 'plan_id' => $plan->id, 'starts_at' => now(), 'is_active' => true]);
+
+        $this->actingAs($this->owner)
+            ->get(route('user.teams.show', $this->team))
+            ->assertOk()
+            ->assertSee('Send Registration Invite')
+            ->assertDontSee('requires a higher plan');
+
+        $this->actingAs($this->owner)
+            ->post(route('user.teams.members.invite', $this->team), [
+                'email' => 'someone.new@example.com', 'role' => 'member', 'expires_in' => 7,
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('team_invitations', ['team_id' => $this->team->id, 'email' => 'someone.new@example.com']);
     }
 }
