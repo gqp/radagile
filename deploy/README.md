@@ -11,7 +11,7 @@ and adapt each piece, then apply it on the server yourself.
   canonical; http, www. and the old radigile.com domain 301-redirect to it.
   Keep it in sync when the server config changes.
 
-- `nginx/radagile.conf` — hardened reference server block (not yet applied): forces HTTPS, serves only
+- `nginx/radagile.conf` — original hardened reference server block. Its useful parts (HTTP/2, `server_tokens off`, gzip for assets, static-file caching, `try_files $uri =404` for PHP) are now in `production-current.conf`; security headers come from the app's SecurityHeaders middleware instead of nginx, to avoid duplicates: forces HTTPS, serves only
   `public/`, blocks `.env`/`.git`/`storage`/`bootstrap/cache` from ever
   being served directly, adds security headers as a backup for anything
   that doesn't reach PHP, caches static assets.
@@ -19,7 +19,7 @@ and adapt each piece, then apply it on the server yourself.
   `/etc/nginx/sites-available/`, symlink into `sites-enabled/`,
   `nginx -t && systemctl reload nginx`.
 
-- `php/hardening.ini` — PHP-FPM overrides: turns off `expose_php` and
+- `php/hardening.ini` — **applied** (2026-12-09) as `/etc/php/8.5/fpm/conf.d/99-radagile-hardening.ini`. PHP-FPM overrides: turns off `expose_php` and
   `display_errors`, disables a set of functions the app doesn't need
   (`exec`, `shell_exec`, `system`, etc.), sets upload limits and
   session-cookie flags.
@@ -41,7 +41,7 @@ and adapt each piece, then apply it on the server yourself.
   the lock file always installs on the server; change that pin when the
   server's PHP is upgraded.
 
-- `php/performance.ini` — OPcache tuning (the single biggest PHP-level
+- `php/performance.ini` — **applied** (2026-12-09) as `/etc/php/8.5/fpm/conf.d/98-radagile-performance.ini`. OPcache tuning (the single biggest PHP-level
   performance lever available — without it, every file is recompiled from
   scratch on every request). Apply the same way as `hardening.ini`, into
   its own conf.d file. Uses `validate_timestamps=0` for speed, which means
