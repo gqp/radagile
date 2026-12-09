@@ -275,6 +275,7 @@ Route::prefix('user')
         Route::post('/teams/{team}/members/invite',            [UserTeamMemberController::class, 'invite'])->name('user.teams.members.invite');
         Route::delete('/teams/{team}/members/{member}',        [UserTeamMemberController::class, 'removeMember'])->name('user.teams.members.remove');
         Route::patch('/teams/{team}/members/{member}/role',    [UserTeamMemberController::class, 'updateRole'])->name('user.teams.members.update-role');
+        Route::patch('/teams/{team}/members/{member}/assessment-access', [UserTeamMemberController::class, 'updateAssessmentAccess'])->name('user.teams.members.assessment-access');
         Route::delete('/teams/{team}/invitations/{invitation}', [UserTeamMemberController::class, 'revokeInvitation'])->name('user.teams.invitations.revoke');
 
         // ---- Team Join Requests ----

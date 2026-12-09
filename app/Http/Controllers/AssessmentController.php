@@ -153,12 +153,12 @@ class AssessmentController extends Controller
         $teams = $isAdmin
             ? Team::orderBy('name')->get()
             : $user->teamsOwned->merge($user->teamsMemberOf)->unique('id')
-                ->filter(fn (Team $team) => $team->canManageAssessments($user) && $user->planHasFeature('create-assessments'))
+                ->filter(fn (Team $team) => $team->canManageAssessments($user))
                 ->sortBy('name')->values();
 
         if (!$isAdmin && $teams->isEmpty()) {
             return redirect()->route('user.assessments.index')
-                ->with('error', 'You don\'t have permission to create assessments for any team, or your plan doesn\'t include this feature.');
+                ->with('error', 'You can create assessments for teams you own, or where the team owner has allowed you to.');
         }
 
         $templates = AssessmentTemplate::with('team')
@@ -189,7 +189,7 @@ class AssessmentController extends Controller
         $isAdmin = $user->hasPermissionTo('manage-assessments');
 
         abort_unless(
-            $isAdmin || ($team->canManageAssessments($user) && $user->planHasFeature('create-assessments')),
+            $isAdmin || $team->canManageAssessments($user),
             403
         );
 
@@ -280,8 +280,9 @@ class AssessmentController extends Controller
     public function show(Assessment $assessment)
     {
         $user = auth()->user();
-        $isOwner     = $assessment->created_by === $user->id;
         $isTeamOwner = $assessment->team->owner_id === $user->id;
+        // "Owner" here = can manage this assessment: creator, team owner or admin.
+        $isOwner     = $assessment->team->canManageAssessment($assessment, $user);
         $isMember    = $isTeamOwner
                        || $user->hasPermissionTo('manage-assessments')
                        || $user->teamsMemberOf()->where('teams.id', $assessment->team_id)->exists();
@@ -690,7 +691,7 @@ class AssessmentController extends Controller
     private function authorizeOwner(Assessment $assessment): void
     {
         $user = auth()->user();
-        abort_unless($user->hasPermissionTo('manage-assessments') || $assessment->created_by === $user->id, 403);
+        abort_unless($assessment->team->canManageAssessment($assessment, $user), 403);
     }
 
     private function authorizeAiGeneration(Assessment $assessment): void

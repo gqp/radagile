@@ -58,7 +58,7 @@ class Team extends Model
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'team_user')
-            ->withPivot('role') // Include the 'role' field from the pivot table
+            ->withPivot('role', 'can_create_assessments')
             ->withTimestamps();
 
     }
@@ -108,24 +108,31 @@ class Team extends Model
     }
 
     /**
-     * Whether $user can create/manage assessments (and, by extension, pick a
-     * template / save-as-template / request-public) for this team — the
-     * owner always can, plus any member whose team role has been granted
-     * the 'manage-assessments' permission. Mirrors canApproveJoinRequests().
+     * Whether $user can create assessments (and use team templates:
+     * pick / save-as-template / request-public) for this team: the owner
+     * always; other members when team_user.can_create_assessments is on.
+     * Not plan-gated (AI generation still is).
      */
     public function canManageAssessments(User $user): bool
     {
+        // Can create assessments for this team: the owner always; other
+        // members when the owner has ticked "Can create assessments" for them.
         if ($user->id === $this->owner_id) {
             return true;
         }
 
-        $role = $this->members()->where('users.id', $user->id)->first()?->pivot->role;
+        return (bool) $this->members()->where('users.id', $user->id)->first()?->pivot->can_create_assessments;
+    }
 
-        if (!$role) {
-            return false;
-        }
-
-        return TeamMemberRole::where('slug', $role)->first()?->hasPermission('manage-assessments') ?? false;
+    /**
+     * Can manage this particular assessment (edit the draft, publish, close,
+     * delete): its creator, the team owner, or a site admin.
+     */
+    public function canManageAssessment(Assessment $assessment, User $user): bool
+    {
+        return $assessment->created_by === $user->id
+            || $user->id === $this->owner_id
+            || $user->hasPermissionTo('manage-assessments');
     }
 
     /**

@@ -144,6 +144,17 @@ class User extends Authenticatable implements MustVerifyEmail
         return $team->members()->count() < $plan->max_members;
     }
 
+    /**
+     * Whether the user can create assessments for at least one team: admins,
+     * team owners, and members the owner has allowed to.
+     */
+    public function canCreateAssessments(): bool
+    {
+        return $this->hasPermissionTo('manage-assessments')
+            || $this->teamsOwned()->exists()
+            || $this->teamsMemberOf()->wherePivot('can_create_assessments', true)->exists();
+    }
+
     public function planHasFeature(string $feature): bool
     {
         if ($this->hasPermissionTo('access-admin-panel')) {

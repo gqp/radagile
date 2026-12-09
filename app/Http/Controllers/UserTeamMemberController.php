@@ -342,6 +342,20 @@ class UserTeamMemberController extends Controller
         return back()->with('success', "{$member->name}'s role updated to {$roleName}.");
     }
 
+    // ── Let a member create assessments (owner only) ──────────────────────────
+    public function updateAssessmentAccess(Request $request, Team $team, User $member): \Illuminate\Http\RedirectResponse
+    {
+        abort_unless(auth()->id() === $team->owner_id, 403);
+        abort_unless($team->members()->where('users.id', $member->id)->exists(), 404);
+
+        $allowed = $request->boolean('can_create_assessments');
+        $team->members()->updateExistingPivot($member->id, ['can_create_assessments' => $allowed]);
+
+        return back()->with('success', $allowed
+            ? "{$member->name} can now create assessments for this team."
+            : "{$member->name} can no longer create assessments for this team.");
+    }
+
     // ── Revoke a pending invitation ───────────────────────────────────────────
 
     public function revokeInvitation(Team $team, TeamInvitation $invitation): \Illuminate\Http\RedirectResponse

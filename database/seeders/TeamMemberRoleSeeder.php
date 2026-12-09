@@ -15,7 +15,7 @@ class TeamMemberRoleSeeder extends Seeder
                 'slug'        => 'lead',
                 'is_default'  => false,
                 'sort_order'  => 1,
-                'permissions' => ['take-assessments', 'view-results', 'view-results-detail', 'export-results', 'invite-members', 'manage-assessments'],
+                'permissions' => ['take-assessments', 'view-results', 'view-results-detail', 'export-results', 'invite-members'],
             ],
             [
                 'name'        => 'Team Member',

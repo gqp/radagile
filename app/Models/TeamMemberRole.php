@@ -19,7 +19,6 @@ class TeamMemberRole extends Model
         'view-results-detail'   => 'View Detailed Results & Analytics',
         'export-results'        => 'Export Results (CSV)',
         'invite-members'        => 'Invite Team Members',
-        'manage-assessments'    => 'Create & Manage Assessments',
         'approve-join-requests' => 'Approve Join Requests',
     ];
 
