@@ -2,20 +2,22 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\ForcePasswordReset;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Auth\Events\Login;
-use Illuminate\Validation\Rules\Password;
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
-use Illuminate\Pagination\Paginator;
-use Illuminate\Auth\Notifications\VerifyEmail;
-use Illuminate\Auth\Notifications\ResetPassword;
-use App\Mail\VerifyEmailMail;
 use App\Mail\ResetPasswordMail;
+use App\Mail\VerifyEmailMail;
+use App\Models\StripeSubscription;
+use App\Models\StripeSubscriptionItem;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
+use Laravel\Cashier\Cashier;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -32,6 +34,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        // Cashier's Stripe subscriptions live in stripe_subscriptions /
+        // stripe_subscription_items; `subscriptions` is the app's plan table.
+        Cashier::useSubscriptionModel(StripeSubscription::class);
+        Cashier::useSubscriptionItemModel(StripeSubscriptionItem::class);
+
         // Register middleware aliases
         Route::aliasMiddleware('force.password.reset', ForcePasswordReset::class);
 
@@ -43,7 +50,8 @@ class AppServiceProvider extends ServiceProvider
         // Brute-force protection: 5 login attempts per minute, keyed by email+IP so one
         // attacker can't lock out a legitimate user, but can't hammer a single account either.
         RateLimiter::for('login', function ($request) {
-            $key = Str::lower((string) $request->input('email')) . '|' . $request->ip();
+            $key = Str::lower((string) $request->input('email')).'|'.$request->ip();
+
             return Limit::perMinute(5)->by($key);
         });
 
@@ -70,5 +78,4 @@ class AppServiceProvider extends ServiceProvider
                 ->to($notifiable->getEmailForPasswordReset());
         });
     }
-
 }

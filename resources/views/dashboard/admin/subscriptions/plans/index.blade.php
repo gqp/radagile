@@ -16,6 +16,10 @@
 
                     {{-- Card Body --}}
                     <div class="card-body">
+                        @include('dashboard.admin.partials._alerts')
+                        @if (! \App\Services\StripePlanSync::configured())
+                            <div class="alert alert-warning small">Stripe isn't configured (no <code>STRIPE_SECRET</code>), so paid plans can't be synced or sold yet.</div>
+                        @endif
                         @if ($plans->isNotEmpty())
                             <div class="table-responsive">
                                 <table class="table table-hover table-bordered align-middle">
@@ -26,6 +30,7 @@
                                         <th>Limits</th>
                                         <th>Features</th>
                                         <th>Status</th>
+                                        <th>Stripe</th>
                                         <th class="text-center">Actions</th>
                                     </tr>
                                     </thead>
@@ -57,6 +62,19 @@
                                                 <span class="badge {{ $plan->is_active ? 'bg-success' : 'bg-danger' }}">
                                                     {{ $plan->is_active ? 'Active' : 'Inactive' }}
                                                 </span>
+                                            </td>
+                                            <td class="small">
+                                                @if (! \App\Services\StripePlanSync::sellable($plan))
+                                                    <span class="text-body-secondary">Not sold via Stripe</span>
+                                                @elseif ($plan->stripe_price_id)
+                                                    <span class="badge bg-success">Synced</span>
+                                                    <span class="badge bg-light text-dark border">{{ $plan->stripe_livemode ? 'Live' : 'Test' }}</span>
+                                                    @if ($url = \App\Services\StripePlanSync::dashboardUrl($plan))
+                                                        <a href="{{ $url }}" target="_blank" rel="noopener" class="d-block">View in Stripe</a>
+                                                    @endif
+                                                @else
+                                                    <span class="badge bg-warning text-dark">Not synced</span>
+                                                @endif
                                             </td>
                                             <td class="text-center">
                                                 <a href="{{ route('admin.plans.edit', $plan->id) }}" class="btn btn-sm btn-warning">

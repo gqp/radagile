@@ -121,7 +121,7 @@ class UserController extends Controller
     public function edit($id)
     {
         // Retrieve the user by ID with subscription and roles
-        $user = User::with('subscription.plan', 'roles')->findOrFail($id);
+        $user = User::with('planSubscription.plan', 'roles')->findOrFail($id);
 
         // Retrieve all available plans
         $plans = Plan::cached();
@@ -157,7 +157,7 @@ class UserController extends Controller
 
         // Check if a subscription was submitted
         if ($request->filled('subscription')) {
-            $subscription = $user->subscription;
+            $subscription = $user->planSubscription;
 
             if ($subscription) {
                 // Update the existing subscription
@@ -193,7 +193,7 @@ class UserController extends Controller
             abort(403, 'Access denied');
         }
 
-        $query = User::with(['roles', 'subscription.plan']);
+        $query = User::with(['roles', 'planSubscription.plan']);
         $this->applySearch($query, ['name', 'email']);
         $this->applySort($query, ['name', 'email', 'last_login_at', 'created_at'], 'created_at', 'desc');
         $users = $query->paginate(15)->withQueryString();

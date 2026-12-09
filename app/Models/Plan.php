@@ -18,6 +18,8 @@ class Plan extends Model
         'interval',
         'is_active',
         'stripe_price_id',
+        'stripe_product_id',
+        'stripe_livemode',
         'max_teams',
         'max_members',
         'features',
@@ -25,7 +27,8 @@ class Plan extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
-        'features'  => 'array',
+        'features' => 'array',
+        'stripe_livemode' => 'boolean',
     ];
 
     /**
@@ -49,10 +52,20 @@ class Plan extends Model
      * Value = human-readable label shown in admin UI.
      */
     public static array $availableFeatures = [
-        'view-results-detail'    => 'Detailed Results & Analytics',
-        'export-results'         => 'Export Results (CSV)',
+        'view-results-detail' => 'Detailed Results & Analytics',
+        'export-results' => 'Export Results (CSV)',
         'ai-question-generation' => 'AI Question Generation',
     ];
+
+    /**
+     * The free plan users fall back to (interval "free", else the
+     * "Free Plan" row the registration flow assigns).
+     */
+    public static function free(): ?self
+    {
+        return static::where('interval', 'free')->orderBy('id')->first()
+            ?? static::where('name', 'Free Plan')->first();
+    }
 
     public function hasFeature(string $key): bool
     {
