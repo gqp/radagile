@@ -23,4 +23,20 @@ class StandardPracticesTest extends TestCase
         $this->assertNotContains('KanBan', $sprint->frameworks()->pluck('name')->all());
         $this->assertTrue(QuestionCategory::where('name', 'Team Collaboration')->firstOrFail()->frameworks()->doesntExist());
     }
+
+    public function test_each_standard_practice_has_starter_questions_with_rubrics(): void
+    {
+        foreach (['Daily Standup', 'Sprint Planning', 'Retrospectives', 'Backlog Grooming', 'Team Collaboration'] as $name) {
+            $category = QuestionCategory::where('name', $name)->firstOrFail();
+            $questions = $category->questions()->where('is_active', true)->get();
+
+            $this->assertGreaterThanOrEqual(5, $questions->count(), "{$name} needs starter questions");
+            foreach ($questions as $question) {
+                $this->assertLessThanOrEqual(255, strlen($question->text));
+                foreach (range(0, 4) as $i) {
+                    $this->assertNotEmpty($question->{"tip_{$i}"}, "{$question->text} is missing tip_{$i}");
+                }
+            }
+        }
+    }
 }
