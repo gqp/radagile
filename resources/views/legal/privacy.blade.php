@@ -55,7 +55,7 @@
     <p>We protect your data with encrypted connections (HTTPS), hashed passwords and access controls. No service is perfectly secure, so please use a strong, unique password.</p>
 
     <h2>Children</h2>
-    <p>Radagile is for workplace teams and isn't directed to children under 16. We don't knowingly collect their information.</p>
+    <p>Radagile is for workplace teams and isn't directed to children under 16, the age at which laws such as the EU's GDPR let people consent to online services without a parent's permission. We don't knowingly collect information from anyone younger; if you believe a child has given us their information, contact us and we'll delete it.</p>
 
     <h2>Changes to this policy</h2>
     <p>If we make material changes, we'll update the effective date above and, where appropriate, let you know by email or in the app.</p>

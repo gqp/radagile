@@ -10,7 +10,7 @@
     <ul>
         <li>Give accurate information and keep your password secure. You're responsible for activity under your account.</li>
         <li>Tell us promptly if you think your account has been used without permission.</li>
-        <li>You must be at least 16 years old to use the Service.</li>
+        <li>You must be at least 16 years old to use the Service. We chose 16 because it's the age at which data-protection laws such as the EU's GDPR let people agree to online services like this one without a parent's consent.</li>
     </ul>
 
     <h2>Using Radagile</h2>
