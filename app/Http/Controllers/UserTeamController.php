@@ -200,6 +200,8 @@ class UserTeamController extends Controller
             'type' => ['required', Rule::in(array_keys(Team::TYPES))],
             'team_domain_id' => 'required|exists:team_domains,id',   // Validate team domain relationship
             'team_framework_id' => 'required|exists:team_frameworks,id', // Validate team framework relationship
+            'practices' => 'nullable|array',
+            'practices.*' => 'integer|exists:question_categories,id',
         ], [
             // Custom error messages
             'name.required' => 'The team name is required.',
@@ -221,6 +223,8 @@ class UserTeamController extends Controller
             'team_framework_id' => $validated['team_framework_id'],
             'owner_id'          => Auth::id(),
         ]);
+
+        $team->syncPractices($validated['practices'] ?? null);
 
         // Send invitations to pre-selected members — they must accept before joining.
         // Batch-fetch up front instead of one query per member.
@@ -286,6 +290,8 @@ class UserTeamController extends Controller
             'type'              => ['required', Rule::in(array_keys(Team::TYPES))],
             'team_domain_id'    => 'required|exists:team_domains,id',
             'team_framework_id' => 'required|exists:team_frameworks,id',
+            'practices' => 'nullable|array',
+            'practices.*' => 'integer|exists:question_categories,id',
         ], [
             'team_domain_id.required'    => 'Please select a valid team domain.',
             'team_framework_id.required' => 'Please select a valid team framework.',
@@ -304,6 +310,8 @@ class UserTeamController extends Controller
             'team_framework_id' => $validated['team_framework_id'],
             'open_to_join_requests' => $request->boolean('open_to_join_requests'),
         ]);
+
+        $team->syncPractices($validated['practices'] ?? null);
 
         return redirect()->route('user.teams.show', $team->id)->with('success', 'Team updated successfully!');
     }

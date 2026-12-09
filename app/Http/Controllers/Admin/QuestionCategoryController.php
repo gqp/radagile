@@ -10,7 +10,7 @@ class QuestionCategoryController extends Controller
 {
     public function index()
     {
-        $categories = QuestionCategory::cached();
+        $categories = QuestionCategory::with('frameworks')->orderBy('name')->get();
         return view('dashboard.admin.question-categories.index', compact('categories'));
 
     }
@@ -37,11 +37,14 @@ class QuestionCategoryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string',
             'description' => 'nullable|string',
+            'frameworks' => 'nullable|array',
+            'frameworks.*' => 'integer|exists:team_frameworks,id',
         ]);
 
         try {
             // Attempt to create a new category
-            QuestionCategory::create($validated);
+            $category = QuestionCategory::create(collect($validated)->only(['name', 'description'])->all());
+            $category->frameworks()->sync($validated['frameworks'] ?? []);
 
             // Redirect to the category index page with a success message
             return redirect()->route('admin.question-categories.index')->with('success', 'Category created successfully.');
@@ -64,6 +67,8 @@ class QuestionCategoryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
+            'frameworks' => 'nullable|array',
+            'frameworks.*' => 'integer|exists:team_frameworks,id',
         ]);
 
         try {
@@ -71,7 +76,8 @@ class QuestionCategoryController extends Controller
             $category = QuestionCategory::findOrFail($id);
 
             // Update the category with the validated data
-            $category->update($validated);
+            $category->update(collect($validated)->only(['name', 'description'])->all());
+            $category->frameworks()->sync($validated['frameworks'] ?? []);
 
             // Redirect to the category index with a success message
             return redirect()->route('admin.question-categories.index')->with('success', 'Category updated successfully.');

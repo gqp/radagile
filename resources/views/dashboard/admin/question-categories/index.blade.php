@@ -36,6 +36,7 @@
                 <th>#</th>
                 <th>Name</th>
                 <th>Description</th>
+                <th>Default for</th>
                 <th>Actions</th>
             </tr>
             </thead>
@@ -45,6 +46,13 @@
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $category->name }}</td>
                     <td>{{ $category->description }}</td>
+                    <td>
+                        @forelse ($category->frameworks as $framework)
+                            <span class="badge bg-light text-dark border">{{ $framework->name }}</span>
+                        @empty
+                            <span class="text-body-secondary small">All frameworks</span>
+                        @endforelse
+                    </td>
                     <td>
                         <a href="{{ route('admin.question-categories.edit', $category->id) }}" class="btn btn-info btn-sm">Edit</a>
                         <form action="{{ route('admin.question-categories.destroy', $category->id) }}" method="POST" style="display:inline-block;">
@@ -56,7 +64,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="4" class="text-center">No categories available</td>
+                    <td colspan="5" class="text-center">No categories available</td>
                 </tr>
             @endforelse
             </tbody>

@@ -57,6 +57,8 @@
             </select>
         </div>
 
+        <x-team-practices framework-select="team_framework" />
+
         <div class="mb-3">
             <label for="owner_id" class="form-label">Team Owner</label>
             <select class="form-control" id="owner_id" name="owner_id" required>

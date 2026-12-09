@@ -41,6 +41,9 @@ class AssessmentContextBuilder
             'framework' => $team->framework?->name,
             'domain' => $team->domain?->name,
             'age_days' => (int) $team->created_at->diffInDays(now()),
+            // The practices this team does (framework defaults or its own choice);
+            // questions are only drawn from these.
+            'practices' => $team->practices()->pluck('name')->values()->all(),
         ];
 
         return [
@@ -179,6 +182,7 @@ class AssessmentContextBuilder
         $questions = Question::with('category')
             ->active()
             ->whereIn('id', $counts->keys())
+            ->whereIn('category_id', $team->practiceIds())
             ->get()
             ->keyBy('id');
 

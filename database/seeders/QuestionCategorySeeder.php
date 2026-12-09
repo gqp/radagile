@@ -26,5 +26,8 @@ class QuestionCategorySeeder extends Seeder
                 $category                       // Update or insert with this data
             );
         }
+
+        // Default framework tags (Kanban gets no Sprint Planning, etc.)
+        \App\Support\PracticeDefaults::apply();
     }
 }

@@ -73,6 +73,8 @@
                             </div>
                         </div>
 
+                        <x-team-practices framework-select="team_framework_id" />
+
                         <div class="mb-0">
                             <label for="type" class="form-label fw-semibold">Visibility</label>
                             <select name="type" id="type" class="form-select @error('type') is-invalid @enderror" required>

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Cache;
 
 class TeamFramework extends Model
@@ -22,5 +23,13 @@ class TeamFramework extends Model
     {
         static::saved(fn () => Cache::forget('team_frameworks'));
         static::deleted(fn () => Cache::forget('team_frameworks'));
+    }
+
+    /**
+     * Practices (question categories) tagged as defaults for this framework.
+     */
+    public function categories(): BelongsToMany
+    {
+        return $this->belongsToMany(QuestionCategory::class, 'question_category_team_framework');
     }
 }

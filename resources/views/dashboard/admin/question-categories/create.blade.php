@@ -44,6 +44,8 @@
                 <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
+            <x-category-frameworks />
+
             <button type="submit" class="btn btn-primary">Create Category</button>
             <a href="{{ route('admin.question-categories.index') }}" class="btn btn-secondary">Back</a>
         </form>

@@ -71,6 +71,8 @@
                             @error('team_framework_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 
+                        <x-team-practices :team="$team" framework-select="team_framework_id" />
+
                         <div class="mb-4">
                             <label for="team_domain_id" class="form-label fw-semibold">Domain <span class="text-danger">*</span></label>
                             <select name="team_domain_id" id="team_domain_id"

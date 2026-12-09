@@ -18,6 +18,7 @@ use App\Services\AiQuestionGenerator;
 use App\Services\AssessmentContextBuilder;
 use App\Services\TeamMaturityService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -206,11 +207,17 @@ class AssessmentController extends Controller
             'status'      => 'draft',
         ]);
 
+        $skippedForPractices = 0;
         if ($template) {
             $order = 0;
+            $practiceIds = $team->practiceIds();
             foreach ($template->questions()->with('question')->get() as $templateQuestion) {
                 if (!$templateQuestion->question?->is_active) {
                     continue; // skip questions retired since the template was made
+                }
+                if (!in_array((int) $templateQuestion->question->category_id, $practiceIds, true)) {
+                    $skippedForPractices++; // a practice this team doesn't do
+                    continue;
                 }
                 AssessmentQuestion::firstOrCreate(
                     ['assessment_id' => $assessment->id, 'question_id' => $templateQuestion->question_id],
@@ -229,6 +236,9 @@ class AssessmentController extends Controller
         return redirect()->route('user.assessments.show', $assessment)
             ->with('success', $template
                 ? 'Assessment created from template. Review the questions below.'
+                    . ($skippedForPractices
+                        ? " {$skippedForPractices} " . Str::plural('question', $skippedForPractices) . " for practices this team doesn't do were left out."
+                        : '')
                 : 'Assessment created. Add questions from the library below.');
     }
 
@@ -330,13 +340,15 @@ class AssessmentController extends Controller
 
             if ($assessment->isDraft()) {
                 $addedIds = $assessment->questions->pluck('question_id')->toArray();
+                $practiceIds = $assessment->team->practiceIds();
                 $availableQuestions = Question::with(['category', 'tags'])
                     ->active()
+                    ->whereIn('category_id', $practiceIds)
                     ->whereNotIn('id', $addedIds)
                     ->get()
                     ->groupBy('category.name');
 
-                $categories = QuestionCategory::orderBy('name')->get();
+                $categories = QuestionCategory::whereIn('id', $practiceIds)->orderBy('name')->get();
 
                 $excludeIds = array_merge(
                     [$user->id],
@@ -370,7 +382,11 @@ class AssessmentController extends Controller
 
         $request->validate([
             'question_ids'   => 'required|array|min:1',
-            'question_ids.*' => 'exists:questions,id,is_active,1',
+            'question_ids.*' => Rule::exists('questions', 'id')
+                ->where('is_active', 1)
+                ->whereIn('category_id', $assessment->team->practiceIds()),
+        ], [
+            'question_ids.*.exists' => "That question isn't available for this team's practices.",
         ]);
 
         $order = $assessment->questions()->max('order') ?? 0;
@@ -424,7 +440,7 @@ class AssessmentController extends Controller
 
         $validated = $request->validate([
             'text'        => 'required|string|max:255',
-            'category_id' => 'required|exists:question_categories,id',
+            'category_id' => ['required', Rule::in($assessment->team->practiceIds())],
             'tip_0'       => 'nullable|string',
             'tip_1'       => 'nullable|string',
             'tip_2'       => 'nullable|string',
@@ -527,7 +543,7 @@ class AssessmentController extends Controller
             'items.*.source'      => 'required|in:candidate,new',
             'items.*.question_id' => 'required_if:items.*.source,candidate|nullable|exists:questions,id',
             'items.*.text'        => 'required_if:items.*.source,new|nullable|string|max:255',
-            'items.*.category_id' => 'required_if:items.*.source,new|nullable|exists:question_categories,id',
+            'items.*.category_id' => ['required_if:items.*.source,new', 'nullable', Rule::in($assessment->team->practiceIds())],
             'items.*.tips'        => 'nullable|array',
             'items.*.tips.0'      => 'nullable|string',
             'items.*.tips.1'      => 'nullable|string',
