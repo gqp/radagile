@@ -3,26 +3,23 @@
 namespace App\Models;
 
 use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Illuminate\Foundation\Auth\User as Authenticatable;
-use Laravel\Cashier\Billable;
-use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Spatie\Permission\Models\Role;
-
+use Laravel\Cashier\Billable;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasRoles, HasFactory, Notifiable, Billable;
+    use Billable, HasFactory, HasRoles, Notifiable;
 
     /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
      */
-
     protected $fillable = [
         'name',
         'email',
@@ -62,49 +59,46 @@ class User extends Authenticatable implements MustVerifyEmail
     ];
 
     /**
-     * A user has one subscription.
+     * The user's Radagile plan (app `subscriptions` table). Named so it
+     * doesn't override Cashier's subscription()/subscriptions(), which are
+     * the Stripe subscriptions (stripe_subscriptions).
      */
-    public function subscription(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function planSubscription(): HasOne
     {
         return $this->hasOne(Subscription::class);
     }
 
-    // Define the `subscriptions` relationship
-    public function subscriptions(): HasMany
+    public function planSubscriptions(): HasMany
     {
         return $this->hasMany(Subscription::class);
     }
-
 
     /**
      * Return the user's active subscription, if any.
      */
     public function activeSubscription(): ?Subscription
     {
-        return $this->subscriptions()->where('is_active', true)->first();
+        return $this->planSubscriptions()->where('is_active', true)->first();
     }
 
     /**
      * Check if the user is subscribed to a given plan.
-     *
-     * @param  Plan  $plan
-     * @return bool
      */
     public function subscribedTo(Plan $plan): bool
     {
         $activeSubscription = $this->activeSubscription();
+
         return $activeSubscription && $activeSubscription->plan_id === $plan->id;
     }
 
     /**
      * Determine if the user is on the free tier.
      * (Checks if they are subscribed to a free plan)
-     *
-     * @return bool
      */
     public function onFreeTier(): bool
     {
         $freePlan = Plan::where('price', 0)->first();
+
         return $freePlan && $this->subscribedTo($freePlan);
     }
 
@@ -129,18 +123,20 @@ class User extends Authenticatable implements MustVerifyEmail
     public function canCreateTeam(): bool
     {
         $plan = $this->activeSubscription()?->plan;
-        if (!$plan) {
+        if (! $plan) {
             return false;
         }
+
         return $this->teamsOwned()->count() < $plan->max_teams;
     }
 
     public function canAddMemberToTeam(Team $team): bool
     {
         $plan = $this->activeSubscription()?->plan;
-        if (!$plan) {
+        if (! $plan) {
             return false;
         }
+
         return $team->members()->count() < $plan->max_members;
     }
 
@@ -161,7 +157,7 @@ class User extends Authenticatable implements MustVerifyEmail
             return true;
         }
         $plan = $this->activeSubscription()?->plan;
+
         return $plan?->hasFeature($feature) ?? false;
     }
-
 }

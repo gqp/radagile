@@ -16,7 +16,7 @@ class SubscriptionSeeder extends Seeder
         $freePlan = Plan::where('name', 'Free Plan')->firstOrFail();
 
         // Assign the free plan to all users without subscriptions
-        User::doesntHave('subscriptions')->each(function (User $user) use ($freePlan) {
+        User::doesntHave('planSubscriptions')->each(function (User $user) use ($freePlan) {
             Subscription::create([
                 'user_id' => $user->id,
                 'plan_id' => $freePlan->id,

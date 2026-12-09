@@ -73,7 +73,7 @@
                                 <select name="subscription" id="subscription" class="form-control">
                                     <option value="">Select a plan</option>
                                     @foreach ($plans as $plan)
-                                        <option value="{{ $plan->id }}" {{ optional($user->subscription)->plan_id == $plan->id ? 'selected' : '' }}>
+                                        <option value="{{ $plan->id }}" {{ optional($user->planSubscription)->plan_id == $plan->id ? 'selected' : '' }}>
                                             {{ $plan->name }}
                                         </option>
                                     @endforeach
