@@ -39,7 +39,7 @@ class InvitationLinksTest extends TestCase
 
         $plan = Plan::create([
             'name' => 'Teams Plan', 'description' => 'Test plan', 'price' => 0, 'interval' => 'monthly',
-            'is_active' => true, 'max_teams' => 5, 'max_members' => 10, 'features' => ['team-invitations'],
+            'is_active' => true, 'max_teams' => 5, 'max_members' => 10,
         ]);
         Subscription::create(['user_id' => $this->owner->id, 'plan_id' => $plan->id, 'starts_at' => now(), 'is_active' => true]);
 

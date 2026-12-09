@@ -49,7 +49,6 @@ class Plan extends Model
      * Value = human-readable label shown in admin UI.
      */
     public static array $availableFeatures = [
-        'team-invitations'       => 'Team Member Invitations',
         'view-results-detail'    => 'Detailed Results & Analytics',
         'export-results'         => 'Export Results (CSV)',
         'ai-question-generation' => 'AI Question Generation',

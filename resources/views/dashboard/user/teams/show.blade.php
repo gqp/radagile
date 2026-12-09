@@ -212,7 +212,6 @@
 
                         {{-- ── Invite unregistered user ── --}}
                         <div id="inviteUnregisteredSection" style="display:none;">
-                            @if(auth()->user()->planHasFeature('team-invitations'))
                                 <div class="alert alert-info py-2 px-3 mb-3">
                                     <i class="fas fa-info-circle me-1"></i>
                                     No Radagile account found for <strong id="notFoundEmail"></strong>.
@@ -245,12 +244,6 @@
                                         <i class="fas fa-paper-plane"></i> Send Registration Invite
                                     </button>
                                 </form>
-                            @else
-                                <div class="alert alert-warning py-2 px-3 mb-0">
-                                    <i class="fas fa-lock me-1"></i>
-                                    No Radagile account found. Sending registration invites requires a higher plan.
-                                </div>
-                            @endif
                         </div>
 
                     </div>
