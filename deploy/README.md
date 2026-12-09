@@ -24,11 +24,11 @@ and adapt each piece, then apply it on the server yourself.
   (`exec`, `shell_exec`, `system`, etc.), sets upload limits and
   session-cookie flags.
   Apply: adjust the PHP version path, drop into
-  `/etc/php/8.3/fpm/conf.d/99-radagile-hardening.ini`,
-  `systemctl restart php8.3-fpm`.
+  `/etc/php/8.5/fpm/conf.d/99-radagile-hardening.ini`,
+  `systemctl restart php8.5-fpm`.
 
 - `deploy.sh` — the deploy script for the production Droplet (Ubuntu,
-  PHP 8.3, app in `/var/www/laravel`, PHP-FPM as `www-data`, files owned
+  PHP 8.5, app in `/var/www/laravel`, PHP-FPM as `www-data`, files owned
   by `larasail:www-data`). Run it as root from your Mac:
   `ssh root@137.184.2.45 'bash -s' < deploy/deploy.sh`.
   It refuses to run if tracked files were edited on the server, backs up
@@ -37,7 +37,7 @@ and adapt each piece, then apply it on the server yourself.
   assets only if frontend files changed, migrates, re-caches
   config/routes/views, fixes cache-dir ownership, reloads PHP-FPM and
   brings the site back up. If a step fails it says which one and leaves the
-  site in maintenance mode. `composer.json` pins `platform.php` to 8.3 so
+  site in maintenance mode. `composer.json` pins `platform.php` to 8.5 so
   the lock file always installs on the server; change that pin when the
   server's PHP is upgraded.
 
@@ -63,7 +63,7 @@ sudo systemctl enable --now redis-server
 ```
 
 The PHP `redis` extension may already be present (check `php -m | grep redis`);
-if not, `sudo apt install php8.3-redis` (matching your PHP version) or
+if not, `sudo apt install php8.5-redis` (matching your PHP version) or
 `composer require predis/predis` as a pure-PHP fallback that needs no
 extension. Then in `.env`:
 
