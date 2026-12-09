@@ -150,14 +150,21 @@
                                     </div>
                                     <div class="col-sm-6">
                                         <div class="border rounded-3 p-3 h-100">
-                                            <div class="small text-body-secondary mb-1">AI uses per user per month</div>
+                                            <div class="small text-body-secondary mb-1">AI tools by plan</div>
                                             @foreach ($ai['plans'] as $plan)
-                                                <div class="small d-flex justify-content-between">
+                                                @php $tools = collect(\App\Services\Ai\Ai::planFeatures())->filter(fn ($l, $k) => $plan->hasFeature($k)); @endphp
+                                                <div class="small d-flex justify-content-between gap-2">
                                                     <span>{{ $plan->name }}</span>
-                                                    <strong>{{ $plan->ai_monthly_limit === null ? 'Unlimited' : $plan->ai_monthly_limit }}</strong>
+                                                    <strong class="text-end">
+                                                        @if ($tools->isEmpty())
+                                                            No AI
+                                                        @else
+                                                            {{ $tools->values()->implode(', ') }} · {{ $plan->ai_monthly_limit === null ? 'unlimited' : $plan->ai_monthly_limit.'/month' }}
+                                                        @endif
+                                                    </strong>
                                                 </div>
                                             @endforeach
-                                            <a href="{{ route('admin.plans.index') }}" class="small d-inline-block mt-2">Change limits in Plans</a>
+                                            <a href="{{ route('admin.plans.index') }}" class="small d-inline-block mt-2">Choose AI tools and limits in Plans</a>
                                             <div class="form-text">Admins are unlimited.</div>
                                         </div>
                                     </div>

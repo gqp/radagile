@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Log;
  * - Off unless an Anthropic key is configured, the admin master switch
  *   (setting ai_enabled) is on, and that feature's switch
  *   (setting ai_feature_<feature>) is on: Admin → Settings → AI assistant.
+ * - The user's plan must include the tool (plan feature "ai-<feature>").
  * - Each user gets their plan's ai_monthly_limit successful uses per calendar
  *   month (null = unlimited, 0 = none); admins are unlimited.
  * - Calls Claude Haiku 5.5 (config services.anthropic.model) at low effort,
@@ -88,12 +89,37 @@ class Ai
         return $limit === null ? null : max(0, $limit - self::usedThisMonth($user));
     }
 
+    /** Plan feature key that grants an AI tool, e.g. "ai-questions". */
+    public static function planFeatureKey(string $feature): string
+    {
+        return 'ai-'.$feature;
+    }
+
+    /** Plan feature key => label, for the plan form ("AI tools"). */
+    public static function planFeatures(): array
+    {
+        return collect(self::FEATURES)->mapWithKeys(fn ($label, $key) => [self::planFeatureKey($key) => $label])->all();
+    }
+
+    /** Whether the user's plan includes this AI tool (admins: always). */
+    public static function planAllows(User $user, string $feature): bool
+    {
+        if ($user->hasPermissionTo('access-admin-panel')) {
+            return true;
+        }
+
+        return (bool) $user->activeSubscription()?->plan?->hasFeature(self::planFeatureKey($feature));
+    }
+
     /** Whether to offer this feature to this user right now. */
     public static function allowed(User $user, string $feature): bool
     {
+        if (! self::enabled($feature) || ! self::planAllows($user, $feature)) {
+            return false;
+        }
         $remaining = self::remaining($user);
 
-        return self::enabled($feature) && ($remaining === null || $remaining > 0);
+        return $remaining === null || $remaining > 0;
     }
 
     /**
@@ -108,6 +134,9 @@ class Ai
     {
         if (! self::enabled($feature)) {
             throw new AiUnavailableException('The AI assistant is turned off right now.');
+        }
+        if (! self::planAllows($user, $feature)) {
+            throw new AiUnavailableException("Your plan doesn't include this AI tool.");
         }
         $remaining = self::remaining($user);
         if ($remaining !== null && $remaining <= 0) {
