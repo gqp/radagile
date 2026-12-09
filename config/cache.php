@@ -104,4 +104,41 @@ return [
 
     'prefix' => env('CACHE_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_cache_'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Serializable Classes
+    |--------------------------------------------------------------------------
+    |
+    | Only these classes may be unserialized from the cache (Laravel 13), so a
+    | tampered cache entry can't instantiate arbitrary objects. Any other class
+    | comes back as __PHP_Incomplete_Class and the page using it breaks.
+    |
+    | The list is what the app really caches: Eloquent collections from the
+    | *::cached() helpers and UserController, and the admin team maturity /
+    | trend snapshots (TeamMaturityService), which hold whole model graphs.
+    | When you cache something new that contains objects, add its classes
+    | here. Tests\Feature\CacheSerializableClassesTest checks this.
+    |
+    */
+
+    'serializable_classes' => [
+        Illuminate\Support\Collection::class,
+        Illuminate\Database\Eloquent\Collection::class,
+        Illuminate\Database\Eloquent\Relations\Pivot::class,
+        App\Models\Assessment::class,
+        App\Models\AssessmentQuestion::class,
+        App\Models\AssessmentResponse::class,
+        App\Models\AssessmentResult::class,
+        App\Models\Plan::class,
+        App\Models\Question::class,
+        App\Models\QuestionCategory::class,
+        App\Models\Tag::class,
+        App\Models\Team::class,
+        App\Models\TeamDomain::class,
+        App\Models\TeamFramework::class,
+        App\Models\User::class,
+        Spatie\Permission\Models\Permission::class,
+        Spatie\Permission\Models\Role::class,
+    ],
+
 ];
