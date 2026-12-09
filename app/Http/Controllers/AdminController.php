@@ -40,6 +40,7 @@ class AdminController extends Controller
                 'enabled' => (bool) Setting::get('ai_enabled'),
                 'usesThisMonth' => AiUsage::where('status', 'success')->where('created_at', '>=', $monthStart)->count(),
                 'costThisMonth' => (float) AiUsage::where('created_at', '>=', $monthStart)->sum('cost_usd'),
+                'sharedThisMonth' => AiUsage::where('status', 'shared')->where('created_at', '>=', $monthStart)->count(),
                 'byFeature' => AiUsage::where('created_at', '>=', $monthStart)->where('status', 'success')
                     ->selectRaw('feature, count(*) as uses, sum(cost_usd) as cost')->groupBy('feature')->get(),
                 'plans' => Plan::orderBy('price')->get(['id', 'name', 'ai_monthly_limit', 'features']),

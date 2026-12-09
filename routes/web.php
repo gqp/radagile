@@ -325,6 +325,7 @@ Route::prefix('user/assessments')
         Route::delete('/{assessment}/evaluators/{evaluatorUser}', [AssessmentController::class, 'removeEvaluator'])->name('user.assessments.evaluators.remove');
         Route::put('/{assessment}/participants',                  [AssessmentController::class, 'updateParticipants'])->name('user.assessments.participants.update');
         Route::get('/{assessment}/take',                          [AssessmentResponseController::class, 'show'])->name('user.assessments.take');
+        Route::post('/{assessment}/questions/{question}/explain', [AssessmentResponseController::class, 'explain'])->name('user.assessments.questions.explain')->middleware('throttle:20,1');
         Route::post('/{assessment}/responses',                    [AssessmentResponseController::class, 'store'])->name('user.assessments.responses.store');
         Route::get('/{assessment}/results',                       [AssessmentResultController::class, 'show'])->name('user.assessments.results');
     });
