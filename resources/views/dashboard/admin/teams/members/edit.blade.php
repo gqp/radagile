@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-@include('layouts.partials.navbar')
 <div class="container mt-4" style="max-width: 720px;">
 
     @include('dashboard.admin.partials._alerts')

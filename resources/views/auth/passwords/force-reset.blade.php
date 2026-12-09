@@ -1,18 +1,15 @@
 @extends('layouts.home')
 
-@section('content')
-    <div class="container mt-5">
-        <h2>Reset Your Password</h2>
-        <p>You must reset your password before proceeding.</p>
+@section('title', 'Set a new password — Radagile')
 
+@section('content')
+    <x-auth-card title="Set a new password" subtitle="You need to choose a new password before you continue.">
         @if (session('warning'))
-            <div class="alert alert-warning">
-                {{ session('warning') }}
-            </div>
+            <div class="alert alert-warning">{{ session('warning') }}</div>
         @endif
         @if ($errors->any())
             <div class="alert alert-danger">
-                <ul>
+                <ul class="mb-0">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -20,21 +17,21 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('password.force.reset.process') }}">
+        <form method="POST" action="{{ route('password.force.reset.process') }}" class="auth-form">
             @csrf
 
-            <div class="form-group">
-                <label for="password">New Password</label>
-                <input type="password" name="password" class="form-control" required>
-                <small class="form-text text-muted">At least 8 characters, with uppercase, lowercase, a number, and a symbol.</small>
+            <div class="mb-3">
+                <label for="password" class="form-label">New Password</label>
+                <input type="password" id="password" name="password" class="form-control" required autocomplete="new-password" aria-describedby="password-help">
+                <div id="password-help" class="form-text">At least 8 characters, with uppercase, lowercase, a number, and a symbol.</div>
             </div>
 
-            <div class="form-group">
-                <label for="password_confirmation">Confirm New Password</label>
-                <input type="password" name="password_confirmation" class="form-control" required>
+            <div class="mb-4">
+                <label for="password_confirmation" class="form-label">Confirm New Password</label>
+                <input type="password" id="password_confirmation" name="password_confirmation" class="form-control" required autocomplete="new-password">
             </div>
 
-            <button type="submit" class="btn btn-primary mt-3">Set New Password</button>
+            <button type="submit" class="btn btn-primary btn-lg w-100">Set New Password</button>
         </form>
-    </div>
+    </x-auth-card>
 @endsection

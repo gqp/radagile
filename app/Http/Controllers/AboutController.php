@@ -2,17 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Setting;
 
 class AboutController extends Controller
 {
     /**
-     * Display the About Us page.
-     *
-     * @return \Illuminate\Contracts\View\View
+     * The About page. Once the landing page is live it has an About section,
+     * so /about sends people there instead.
      */
     public function index()
     {
+        if (Setting::get('homepage_live')) {
+            return redirect()->to(url('/').'#about');
+        }
+
         return view('about');
     }
 }

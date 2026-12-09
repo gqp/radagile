@@ -1,0 +1,149 @@
+// Public pages that use layouts.home: auth card, About, Coming Soon.
+// Nav/footer come from resources/css/landing.css (site.nav / site.footer).
+
+.site-body {
+    background: var(--app-canvas);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.site-main { flex: 1 0 auto; }
+
+.site-page { background: var(--bs-body-bg); }
+[data-bs-theme="light"] .site-page { background: #FFFFFF; }
+
+// ---- Auth card ----
+.auth-wrap {
+    display: flex;
+    justify-content: center;
+    padding: clamp(2rem, 6vw, 4.5rem) 1rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--app-card);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 1.5rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    box-shadow: var(--app-shadow);
+
+    .auth-card__mark { width: 48px; height: auto; display: block; margin-bottom: 1.25rem; }
+    .auth-card__title { font-size: clamp(1.6rem, 3vw, 2rem); font-weight: 600; margin-bottom: .4rem; }
+    .auth-card__subtitle { color: var(--bs-secondary-color); margin-bottom: 1.5rem; }
+    .form-label { font-weight: 500; }
+    .form-control { min-height: 48px; }
+    .auth-card__footer {
+        margin-top: 1.5rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--bs-border-color);
+        text-align: center;
+        color: var(--bs-secondary-color);
+    }
+}
+
+// ---- Coming Soon ----
+.coming-soon {
+    position: relative;
+    min-height: calc(100vh - 72px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #FFFFFF;
+    text-align: center;
+}
+
+.coming-soon__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.coming-soon__veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, rgba(62, 26, 94, .88), rgba(20, 10, 30, .82));
+}
+
+.coming-soon__inner {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    padding: 4rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.coming-soon__hexes {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 96px;
+
+    .l-hex--1 { width: 22px; height: 25px; }
+    .l-hex--2 { width: 33px; height: 38px; }
+    .l-hex--3 { width: 53px; height: 61px; }
+    .l-hex--4 { width: 83px; height: 96px; background: #EFE4FA; }
+}
+
+.coming-soon__eyebrow {
+    margin: 0;
+    font-size: .9rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--brand-lavender);
+}
+
+.coming-soon__title {
+    margin: 0;
+    font-size: clamp(2.2rem, 5.5vw, 3.75rem);
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    color: #FFFFFF;
+}
+
+.coming-soon__lead {
+    margin: 0;
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
+    color: #E6DAF4;
+    max-width: 34em;
+}
+
+.coming-soon__cta {
+    --bs-btn-bg: var(--brand-lavender);
+    --bs-btn-border-color: var(--brand-lavender);
+    --bs-btn-color: #1B0F29;
+    --bs-btn-hover-bg: #DCC6F1;
+    --bs-btn-hover-border-color: #DCC6F1;
+    --bs-btn-hover-color: #1B0F29;
+    margin-top: .5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .coming-soon__video { display: none; }
+}
+
+// ---- Legal pages ----
+.legal-doc, .legal-doc.l-wrap {
+    max-width: 820px;
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+    padding-bottom: 4.5rem;
+    line-height: 1.65;
+
+    .l-eyebrow { margin-bottom: .5rem; }
+    h1 { font-size: clamp(2rem, 4.5vw, 2.75rem); font-weight: 600; letter-spacing: -.02em; margin-bottom: .5rem; }
+    h2 { font-size: 1.35rem; font-weight: 600; margin: 2.25rem 0 .75rem; }
+    ul { padding-left: 1.25rem; }
+    li { margin-bottom: .4rem; }
+    p, li { color: var(--bs-body-color); }
+}
+.legal-doc__meta { color: var(--bs-secondary-color); margin-bottom: 2rem; }
+.legal-doc__contact { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--bs-border-color); }

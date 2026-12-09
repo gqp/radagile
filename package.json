@@ -15,7 +15,7 @@
         "vite": "^6.3.5"
     },
     "dependencies": {
-        "admin-lte": "^4.0.0-beta3",
+        "bootstrap-icons": "^1.13.2",
         "choices.js": "^11.1.0"
     }
 }

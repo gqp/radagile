@@ -38,6 +38,6 @@ class AdminTeamsListTest extends TestCase
             ->assertSee('Listed Team')
             ->assertSee('Marketing')
             ->assertSee('KanBan')
-            ->assertDontSee('Privacy');
+            ->assertDontSee('<th>Privacy</th>', false); // old column; the footer's Privacy link is fine
     }
 }

@@ -1,43 +1,29 @@
-// Fonts
-@import url('https://fonts.bunny.net/css?family=Nunito');
+// App + public pages stylesheet. The landing page has its own
+// (resources/css/landing.css); both share the brand tokens below.
 
-// Variables
 @import 'variables';
-
-// Bootstrap
 @import 'bootstrap/scss/bootstrap';
+
+@import 'tokens';
+@import 'shell';
+@import 'components';
+@import 'auth';
+@import 'dark';
 
 /* Standardize container padding/margin */
 .app-container {
-    padding: 2rem; /* Define your padding */
-    margin: 0 auto; /* Center content horizontally */
-    max-width: 1200px; /* Ensure content width consistency */
+    padding: 2rem;
+    margin: 0 auto;
+    max-width: 1200px;
 }
 
 .app-container-fluid {
-    padding: 2rem; /* For fluid version */
+    padding: 2rem;
 }
 
 @media (max-width: 768px) {
     .app-container,
     .app-container-fluid {
-        padding: 1rem; /* Adjust spacing for smaller screens */
+        padding: 1rem;
     }
 }
-
-// AdminLTE's `.bg-white` utility darkens any direct-child <a> via
-// `!important` (meant for plain links sitting on a white background), which
-// also catches solid buttons like .btn-primary when they're a direct child
-// of a white card-footer — e.g. the "Manage" button on assessment cards.
-// `.btn.btn-primary` outranks AdminLTE's `.bg-white > a` on specificity, so
-// this restores full-contrast white text without touching AdminLTE itself.
-.btn.btn-primary {
-    color: #fff !important;
-
-    &:hover,
-    &:focus,
-    &:active {
-        color: #fff !important;
-    }
-}
-

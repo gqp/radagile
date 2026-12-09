@@ -3,7 +3,7 @@
 @section('title', 'Reset Your Password')
 
 @section('content')
-    <h1 style="margin:0 0 16px; font-size:22px; font-weight:700; color:#2d2438;">
+    <h1 style="margin:0 0 16px; font-size:22px; font-weight:700; color:#141414;">
         Reset your password 🌱
     </h1>
 
@@ -13,11 +13,11 @@
 
     <x-email.button :url="$resetUrl">Reset Password</x-email.button>
 
-    <p style="margin:0 0 24px; font-size:13px; color:#6b6178;">
+    <p style="margin:0 0 24px; font-size:13px; color:#57505F;">
         This password reset link will expire in {{ config('auth.passwords.'.config('auth.defaults.passwords').'.expire') }} minutes.
     </p>
 
-    <p style="margin:0; font-size:13px; color:#948b9e;">
+    <p style="margin:0; font-size:13px; color:#6B6378;">
         Didn't request a password reset? No action needed — you can safely ignore this email.
     </p>
 @endsection

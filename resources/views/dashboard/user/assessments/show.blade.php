@@ -507,7 +507,7 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+@include('layouts.partials.chartjs')
 <script>
     document.querySelectorAll('.maturity-radar').forEach(function (canvas) {
         const categories = JSON.parse(canvas.dataset.categories);
@@ -524,7 +524,7 @@
                     datasets: [{
                         label: 'Current Maturity',
                         data: scores,
-                        backgroundColor: 'rgba(13, 110, 253, 0.6)',
+                        backgroundColor: 'rgba(127, 75, 174, 0.6)',
                     }],
                 },
                 options: {
@@ -546,9 +546,9 @@
                 datasets: [{
                     label: 'Current Maturity',
                     data: scores,
-                    backgroundColor: 'rgba(13, 110, 253, 0.2)',
-                    borderColor: 'rgba(13, 110, 253, 1)',
-                    pointBackgroundColor: 'rgba(13, 110, 253, 1)',
+                    backgroundColor: 'rgba(127, 75, 174, 0.2)',
+                    borderColor: 'rgba(127, 75, 174, 1)',
+                    pointBackgroundColor: 'rgba(127, 75, 174, 1)',
                 }],
             },
             options: {

@@ -3,7 +3,7 @@
 @section('title', $isTestUser ? 'Your Test Account Is Ready' : 'Welcome to Radagile')
 
 @section('content')
-    <h1 style="margin:0 0 16px; font-size:22px; font-weight:700; color:#2d2438;">
+    <h1 style="margin:0 0 16px; font-size:22px; font-weight:700; color:#141414;">
         Hi {{ $name }}, welcome to Radagile 🌱
     </h1>
 
@@ -12,13 +12,13 @@
         Here are your login credentials:
     </p>
 
-    <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%; margin:0 0 24px; background-color:#f4f1fb; border:1px solid #e4dbfa; border-radius:8px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%; margin:0 0 24px; background-color:#F7F3FB; border:1px solid #EFE6F8; border-radius:8px;">
         <tr>
             <td style="padding:16px 20px;">
-                <p style="margin:0 0 8px; font-size:14px; color:#6b6178;">Email</p>
-                <p style="margin:0 0 16px; font-size:16px; font-weight:700; color:#2d2438;">{{ $email }}</p>
-                <p style="margin:0 0 8px; font-size:14px; color:#6b6178;">Temporary Password</p>
-                <p style="margin:0; font-size:16px; font-weight:700; color:#2d2438;">{{ $password }}</p>
+                <p style="margin:0 0 8px; font-size:14px; color:#57505F;">Email</p>
+                <p style="margin:0 0 16px; font-size:16px; font-weight:700; color:#141414;">{{ $email }}</p>
+                <p style="margin:0 0 8px; font-size:14px; color:#57505F;">Temporary Password</p>
+                <p style="margin:0; font-size:16px; font-weight:700; color:#141414;">{{ $password }}</p>
             </td>
         </tr>
     </table>
@@ -29,7 +29,7 @@
 
     <x-email.button :url="url('/login')">Log In</x-email.button>
 
-    <p style="margin:0; font-size:13px; color:#948b9e;">
+    <p style="margin:0; font-size:13px; color:#6B6378;">
         Thank you for using Radagile!
     </p>
 @endsection

@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-@include('layouts.partials.navbar')
 
 @if(Auth::user()->hasPermissionTo('access-admin-panel'))
 {{-- ── Admin Dashboard ── --}}
@@ -20,7 +19,7 @@
 
     <div class="row g-3 mb-4">
         <div class="col-lg-3 col-sm-6">
-            <div class="small-box bg-primary">
+            <div class="small-box small-box--brand-1">
                 <div class="inner">
                     <h3>{{ $stats['users'] }}</h3>
                     <p>Total Users</p>
@@ -30,7 +29,7 @@
             </div>
         </div>
         <div class="col-lg-3 col-sm-6">
-            <div class="small-box bg-success">
+            <div class="small-box small-box--brand-2">
                 <div class="inner">
                     <h3>{{ $stats['teams'] }}</h3>
                     <p>Total Teams</p>
@@ -40,7 +39,7 @@
             </div>
         </div>
         <div class="col-lg-3 col-sm-6">
-            <div class="small-box bg-warning">
+            <div class="small-box small-box--brand-3">
                 <div class="inner">
                     <h3>{{ $stats['assessments'] }}</h3>
                     <p>Assessments</p>
@@ -50,7 +49,7 @@
             </div>
         </div>
         <div class="col-lg-3 col-sm-6">
-            <div class="small-box bg-info">
+            <div class="small-box small-box--brand-4">
                 <div class="inner">
                     <h3>{{ $stats['subscriptions'] }}</h3>
                     <p>Active Subscriptions</p>
@@ -304,7 +303,7 @@
 
     <div class="row g-3 mb-4">
         <div class="col-lg-4 col-md-6 col-sm-6">
-            <div class="small-box bg-primary">
+            <div class="small-box small-box--brand-1">
                 <div class="inner">
                     <h3>{{ $ownedTeams->count() }}</h3>
                     <p>Teams I Own</p>
@@ -314,7 +313,7 @@
             </div>
         </div>
         <div class="col-lg-4 col-md-6 col-sm-6">
-            <div class="small-box bg-success">
+            <div class="small-box small-box--brand-2">
                 <div class="inner">
                     <h3>{{ $memberTeams->count() }}</h3>
                     <p>Teams I'm In</p>
@@ -324,7 +323,7 @@
             </div>
         </div>
         <div class="col-lg-4 col-md-6 col-sm-6">
-            <div class="small-box {{ $pendingAssessments > 0 ? 'bg-warning' : 'bg-secondary' }}">
+            <div class="small-box {{ $pendingAssessments > 0 ? 'bg-warning' : 'small-box--muted' }}">
                 <div class="inner">
                     <h3>{{ $pendingAssessments }}</h3>
                     <p>Pending Assessments</p>
@@ -334,7 +333,7 @@
             </div>
         </div>
         <div class="col-lg-4 col-md-6 col-sm-6">
-            <div class="small-box {{ $pendingJoinRequests > 0 ? 'bg-warning' : 'bg-secondary' }}">
+            <div class="small-box {{ $pendingJoinRequests > 0 ? 'bg-warning' : 'small-box--muted' }}">
                 <div class="inner">
                     <h3>{{ $pendingJoinRequests }}</h3>
                     <p>Pending Join Requests</p>
@@ -344,7 +343,7 @@
             </div>
         </div>
         <div class="col-lg-4 col-md-6 col-sm-6">
-            <div class="small-box {{ $pendingInvitesSent > 0 ? 'bg-info' : 'bg-secondary' }}">
+            <div class="small-box {{ $pendingInvitesSent > 0 ? 'small-box--brand-2' : 'small-box--muted' }}">
                 <div class="inner">
                     <h3>{{ $pendingInvitesSent }}</h3>
                     <p>Invites Sent (Pending)</p>
@@ -555,7 +554,7 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+@include('layouts.partials.chartjs')
 <script>
     document.querySelectorAll('.maturity-radar').forEach(function (canvas) {
         const categories = JSON.parse(canvas.dataset.categories);
@@ -572,7 +571,7 @@
                     datasets: [{
                         label: 'Current Maturity',
                         data: scores,
-                        backgroundColor: 'rgba(13, 110, 253, 0.6)',
+                        backgroundColor: 'rgba(127, 75, 174, 0.6)',
                     }],
                 },
                 options: {
@@ -594,9 +593,9 @@
                 datasets: [{
                     label: 'Current Maturity',
                     data: scores,
-                    backgroundColor: 'rgba(13, 110, 253, 0.2)',
-                    borderColor: 'rgba(13, 110, 253, 1)',
-                    pointBackgroundColor: 'rgba(13, 110, 253, 1)',
+                    backgroundColor: 'rgba(127, 75, 174, 0.2)',
+                    borderColor: 'rgba(127, 75, 174, 1)',
+                    pointBackgroundColor: 'rgba(127, 75, 174, 1)',
                 }],
             },
             options: {

@@ -1,38 +1,9 @@
-// Landing page: theme toggle, mobile menu and the hero carousel.
-// The initial theme is set by an inline script in <head> (no flash).
+// Landing page: the hero carousel. Light/dark (./theme.js) and the nav's
+// mobile menu (./site-nav.js) are shared with the other public pages.
 
-const root = document.documentElement;
-const THEME_KEY = 'radagile-theme';
+import './theme';
 
-// ---- Light / dark ----
-const themeBtn = document.querySelector('[data-theme-toggle]');
-
-function syncThemeButton() {
-    const dark = root.dataset.theme === 'dark';
-    themeBtn?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    themeBtn?.setAttribute('aria-pressed', String(dark));
-}
-
-themeBtn?.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem(THEME_KEY, root.dataset.theme); } catch (e) { /* private mode */ }
-    syncThemeButton();
-});
-syncThemeButton();
-
-// ---- Mobile menu ----
-const nav = document.querySelector('[data-nav]');
-const menuBtn = document.querySelector('[data-menu-toggle]');
-
-menuBtn?.addEventListener('click', () => {
-    const open = nav.classList.toggle('is-open');
-    menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-});
-nav?.querySelectorAll('.l-nav__mobile a').forEach((a) => a.addEventListener('click', () => {
-    nav.classList.remove('is-open');
-    menuBtn?.setAttribute('aria-expanded', 'false');
-}));
+import './site-nav';
 
 // ---- Carousel ----
 const hero = document.querySelector('[data-carousel]');

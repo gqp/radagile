@@ -58,6 +58,10 @@ Route::middleware(['web'])->group(function () {
     // About Page Routes
     Route::get('/about', [AboutController::class, 'index'])->name('about');
 
+    // Legal pages
+    Route::view('/privacy', 'legal.privacy')->name('legal.privacy');
+    Route::view('/terms', 'legal.terms')->name('legal.terms');
+
     // Notify Me Route
     Route::post('/notify-me', [NotifyController::class, 'store'])->name('notify.store');
 

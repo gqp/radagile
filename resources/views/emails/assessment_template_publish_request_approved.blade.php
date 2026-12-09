@@ -3,7 +3,7 @@
 @section('title', "Your template \"{$templateTitle}\" is now public")
 
 @section('content')
-    <h1 style="margin:0 0 16px; font-size:22px; font-weight:700; color:#2d2438;">
+    <h1 style="margin:0 0 16px; font-size:22px; font-weight:700; color:#141414;">
         Your template is now public 🌱
     </h1>
 

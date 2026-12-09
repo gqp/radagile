@@ -2,7 +2,6 @@
 
 @section('content')
     <!-- Include Navbar -->
-    @include('layouts.partials.navbar')
     <div class="app-container">
         <div class="container mt-5">
             <div class="row justify-content-center">
@@ -29,7 +28,7 @@
                                 <form action="{{ route('admin.invites.toggle') }}" method="POST"
                                       id="invitationSystemToggleForm">
                                     @csrf
-                                    <div class="d-flex align-items-center">
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
                                         <label for="invitationSystemToggle" class="me-3">
                                             <strong>Invitation System</strong>
                                             <br>
@@ -57,7 +56,7 @@
                                       id="homepageLiveToggleForm">
                                     @csrf
                                     <input type="hidden" name="homepage_live" value="0">
-                                    <div class="d-flex align-items-center">
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
                                         <label for="homepageLiveToggle" class="me-3">
                                             <strong>Live homepage</strong>
                                             <br>
@@ -85,7 +84,7 @@
                                 <form action="{{ route('admin.notify-me.toggle-global') }}" method="POST"
                                       id="notifyMeToggleForm">
                                     @csrf
-                                    <div class="d-flex align-items-center">
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
                                         <label for="notifyMeToggle" class="me-3">
                                             <strong>Notify Me System</strong>
                                             <br>
@@ -131,7 +130,7 @@
                                         <strong>No demo data</strong> in the database.
                                     @endif
                                 </div>
-                                <div class="d-flex align-items-center">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
                                     <div class="me-3">
                                         <strong>Generate Demo Data</strong>
                                         <br>
@@ -150,7 +149,7 @@
                                     </form>
                                 </div>
 
-                                <div class="d-flex align-items-center mt-3">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
                                     <div class="me-3">
                                         <strong>Remove Demo Data</strong>
                                         <br>
@@ -178,49 +177,3 @@
     </div>
 @endsection
 
-@push('styles')
-    <!-- Custom Styles for Admin Settings -->
-    <style>
-        .form-check-input:checked {
-            background-color: #bb84e8; /* Custom toggle color for "on" state */
-            border-color: #bb84e8; /* Matches toggle thumb color */
-        }
-
-        .form-check-input {
-            appearance: none;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            position: relative;
-            width: 2.75rem;
-            height: 1.5rem;
-            background-color: #eaeaea;
-            border-radius: 1.25rem;
-            transition: all 0.3s;
-        }
-
-        .form-check-input::before {
-            content: "";
-            position: absolute;
-            top: 0.25rem;
-            left: 0.25rem;
-            width: 1rem;
-            height: 1rem;
-            background-color: #fff;
-            border-radius: 50%;
-            transition: all 0.3s;
-        }
-
-        .form-check-input:checked::before {
-            left: 1.5rem; /* Move knob to the right */
-        }
-
-        .form-check-input:focus {
-            outline: none;
-            box-shadow: 0 0 0 0.2rem rgba(187, 132, 232, 0.25); /* Purple glow when focused */
-        }
-
-        .form-check-input:active::before {
-            width: 1.15rem; /* Slightly enlarge thumb on click */
-        }
-    </style>
-@endpush
