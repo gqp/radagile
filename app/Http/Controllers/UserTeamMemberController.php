@@ -83,7 +83,7 @@ class UserTeamMemberController extends Controller
         Mail::to($member->email)->queue(new TeamInviteNotification(
             $invitation->code,
             $team->name,
-            route('user.teams.invite.accept', $invitation->code)
+            route('user.teams.invite.show', $invitation->code)
         ));
 
         return back()->with('success', "Invitation sent to {$member->name}. They'll appear as a member once they accept.");
@@ -145,7 +145,7 @@ class UserTeamMemberController extends Controller
             Mail::to($member->email)->queue(new TeamInviteNotification(
                 $invitation->code,
                 $team->name,
-                route('user.teams.invite.accept', $invitation->code)
+                route('user.teams.invite.show', $invitation->code)
             ));
 
             $sent++;
@@ -216,7 +216,7 @@ class UserTeamMemberController extends Controller
         }
 
         $registerUrl = route('register', $registerParams);
-        $acceptUrl   = route('user.teams.invite.accept', $invitation->code);
+        $acceptUrl   = route('user.teams.invite.show', $invitation->code);
 
         Mail::to($validated['email'])->queue(new TeamRegistrationInvite(
             teamName:   $team->name,
@@ -230,6 +230,36 @@ class UserTeamMemberController extends Controller
     }
 
     // ── Accept an invitation ─────────────────────────────────────────────────
+
+    /**
+     * Landing page for the link in invitation emails. Links in emails are
+     * GET requests, so this only checks the invitation and sends the person
+     * to My Teams, where they accept or decline it (POST).
+     */
+    public function showInvite(string $code): \Illuminate\Http\RedirectResponse
+    {
+        $invitation = TeamInvitation::with('team')->where('code', $code)->first();
+
+        if (! $invitation || ! $invitation->team || ($invitation->expires_at && $invitation->expires_at->isPast())) {
+            return redirect()->route('user.teams.index')
+                ->with('error', 'This invitation has expired or is no longer valid. Ask the team owner to send a new one.');
+        }
+
+        $user = auth()->user();
+
+        if (strcasecmp($invitation->email, $user->email) !== 0) {
+            return redirect()->route('user.teams.index')
+                ->with('error', 'This invitation was sent to a different email address. Log in with that address to accept it.');
+        }
+
+        if ($invitation->team->members()->where('users.id', $user->id)->exists()) {
+            return redirect()->route('user.teams.index')
+                ->with('info', "You are already a member of {$invitation->team->name}.");
+        }
+
+        return redirect()->route('user.teams.index')
+            ->with('info', "You've been invited to join {$invitation->team->name}. Accept or decline the invitation below.");
+    }
 
     public function acceptInvite(string $code): \Illuminate\Http\RedirectResponse
     {

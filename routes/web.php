@@ -61,9 +61,9 @@ Route::middleware(['web'])->group(function () {
     // Notify Me Route
     Route::post('/notify-me', [NotifyController::class, 'store'])->name('notify.store');
 
-    // Add the accept team invitation route here
-    Route::get('/team/invitation/accept', [InviteController::class, 'accept'])
-        ->name('team.invitation.accept');
+    // Legacy link from old invitation emails (pointed at a method that never
+    // existed). Invitations are accepted from My Teams.
+    Route::redirect('/team/invitation/accept', '/user/teams')->name('team.invitation.accept');
 });
 
 // ----------------- Authenticated User Routes -----------------
@@ -257,6 +257,8 @@ Route::prefix('user')
             'show' => 'user.teams.show',       // Show specific team
         ]);
 
+        // Emails link here (GET); accepting/declining happens on My Teams via POST.
+        Route::get('/teams/invite/{code}',          [UserTeamMemberController::class, 'showInvite'])->name('user.teams.invite.show');
         Route::post('/teams/invite/{code}/accept',  [UserTeamMemberController::class, 'acceptInvite'])->name('user.teams.invite.accept');
         Route::post('/teams/invite/{code}/decline', [UserTeamMemberController::class, 'declineInvite'])->name('user.teams.invite.decline');
 

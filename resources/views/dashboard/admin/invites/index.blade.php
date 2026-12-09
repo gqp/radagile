@@ -81,6 +81,12 @@
                 </div>
             @endif
 
+            @if(session()->has('info'))
+                <div class="alert alert-info">
+                    {{ session('info') }}
+                </div>
+            @endif
+
             @if($errors->any())
                 <div class="alert alert-danger">
                     <ul>
