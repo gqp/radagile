@@ -1,6 +1,6 @@
 # Radagile
 
-Agile maturity assessment platform: teams take assessments, admins manage the question library, templates and subscriptions, and results feed team maturity analytics. Laravel 11, PHP 8.4 locally / 8.3 in production (requires ^8.2), MySQL, Blade + Bootstrap 5 / AdminLTE 4 via Vite, spatie/laravel-permission, Laravel Cashier (Stripe).
+Agile maturity assessment platform: teams take assessments, admins manage the question library, templates and subscriptions, and results feed team maturity analytics. Laravel 13, PHP 8.5 (locally and in production; requires ^8.3), MySQL, Blade + Bootstrap 5 / AdminLTE 4 via Vite, spatie/laravel-permission, Laravel Cashier (Stripe).
 
 ## Name
 
@@ -17,7 +17,7 @@ The product is **Radagile** (radagile.com). It was renamed from **Radigile** (ra
 
 ## Local environment
 
-- PHP from Herd Lite (`~/.config/herd-lite/bin`), Node in `~/.local/node`. No Homebrew or Docker.
+- PHP 8.5 and Composer from Laravel Herd (`~/Library/Application Support/Herd/bin`; Herd also provides Node via its nvm). Herd Lite and `~/.local/node` are older leftovers. No Homebrew or Docker.
 - MySQL 8.4 from DBngin on 127.0.0.1:3306. DBs `radagile` (dev) and `radagile_testing` (tests), user `radagile` (credentials in `.env`, never committed). Client binary: `/Users/Shared/DBngin/mysql/8.4.7_arm64/bin/mysql`.
 - Port 8030; other local projects use 8000, 8001, 8010, 8020, 8131, 8200.
 - Logins, all with password `password`: the admin from `UserSeeder` (Admin role); with demo data loaded, 20 `demo.<first>.<last>@example.com` users (User role).
@@ -38,12 +38,12 @@ The product is **Radagile** (radagile.com). It was renamed from **Radigile** (ra
 
 ## Production
 
-Self-managed DigitalOcean droplet at 137.184.2.45 (`ssh root@…`; Ubuntu, nginx, PHP 8.3-FPM, MySQL) serving https://radagile.com. App in `/var/www/laravel`, DB `radigiledb`, `QUEUE_CONNECTION=sync`, config/routes/views cached.
+Self-managed DigitalOcean droplet at 137.184.2.45 (`ssh root@…`; Ubuntu 22.04, nginx, PHP 8.5-FPM from the ondrej/php PPA, MySQL) serving https://radagile.com. App in `/var/www/laravel`, DB `radigiledb`, `QUEUE_CONNECTION=sync`, config/routes/views cached.
 
 - Domains: both registered at GoDaddy, DNS for both at DigitalOcean (Networking → Domains). radagile.com is canonical; `deploy/nginx/production-current.conf` is the live nginx config (`/etc/nginx/sites-enabled/laravel`): http, www. and (www.)radigile.com all 301 to https://radagile.com. Let's Encrypt certs for both domains, renewed by certbot's nginx authenticator via the port-80 block (keep the redirect inside `location /`). Production `.env`: `APP_URL=https://radagile.com`, `SESSION_DOMAIN=radagile.com`. Email still sends via Mailgun as `email@radigile.com`.
 
 - Deploy only merged `main`: `ssh root@137.184.2.45 'bash -s' < deploy/deploy.sh` (see `deploy/README.md`). Never edit files on the server.
-- `composer.json` pins `config.platform.php` to 8.3.0 so the lock installs on the server (local PHP is 8.4). Keep it until the server is upgraded, and don't commit a lock that needs a newer PHP.
+- `composer.json` pins `config.platform.php` to 8.5.0 to match production. Don't commit a lock that needs a newer PHP than the server runs; raise the pin only after upgrading the server.
 - Never call `env()` outside `config/`: config is cached in production, so it would return null.
 - Seeders never run in production. Reference data the app needs there (e.g. team member roles) must be added by a migration that inserts missing rows without overwriting edits, like `2026_12_08_000001_insert_default_team_member_roles`.
 - Other files in `deploy/` (nginx, PHP ini) are reference only; nothing applies them automatically.

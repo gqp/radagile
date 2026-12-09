@@ -8,11 +8,11 @@
 #
 # Options (environment variables):
 #   APP_DIR=/var/www/laravel   app checkout
-#   PHP_FPM=php8.3-fpm         PHP-FPM service to reload
+#   PHP_FPM=php8.5-fpm         PHP-FPM service to reload
 #   FORCE=1                    deploy even if there are no new commits
 #   SKIP_BACKUP=1              skip the database/.env backup (not recommended)
 #
-# Server facts this relies on: the app runs as www-data (PHP-FPM), files are
+# Server facts this relies on: PHP 8.5, the app runs as www-data (PHP-FPM), files are
 # owned by larasail:www-data, git runs as root, QUEUE_CONNECTION=sync, and the
 # git remote is the public HTTPS URL (root has no GitHub key).
 #
@@ -22,7 +22,7 @@ set -euo pipefail
 
 main() {
     local APP_DIR="${APP_DIR:-/var/www/laravel}"
-    local PHP_FPM="${PHP_FPM:-php8.3-fpm}"
+    local PHP_FPM="${PHP_FPM:-php8.5-fpm}"
     local BRANCH="main"
     local REMOTE_URL="https://github.com/gqp/radagile.git"
     local BACKUP_ROOT="/root/backups"
