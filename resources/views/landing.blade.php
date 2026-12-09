@@ -174,8 +174,8 @@
 {{-- ============ HOW IT WORKS ============ --}}
 <section id="how" class="l-wrap l-section">
     <h2 class="l-h2">How it works</h2>
-    <p class="l-intro">Three steps, then repeat every sprint, month or quarter — whatever rhythm fits your team.</p>
-    <div class="l-grid">
+    <p class="l-intro">Four steps, then repeat every sprint, month or quarter — whatever rhythm fits your team.</p>
+    <div class="l-grid l-grid--4">
         <div class="l-card">
             <span class="l-step">1</span>
             <h3>Set up your team</h3>
@@ -183,11 +183,16 @@
         </div>
         <div class="l-card">
             <span class="l-step">2</span>
-            <h3>Take an assessment</h3>
-            <p>Everyone answers honest, practical questions across eight areas of how you work — from stand-ups to incident response.</p>
+            <h3>Create an assessment</h3>
+            <p>Start from a ready-made template, let AI draft questions tailored to your team, or build your own from the question library.</p>
         </div>
         <div class="l-card">
             <span class="l-step">3</span>
+            <h3>Take the assessment</h3>
+            <p>Everyone answers honest, practical questions across eight areas of how you work — from stand-ups to incident response.</p>
+        </div>
+        <div class="l-card">
+            <span class="l-step">4</span>
             <h3>Grow, and see it</h3>
             <p>Your maturity score, trend and weakest area show where to focus. Run it again and watch the shape grow.</p>
         </div>
