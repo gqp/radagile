@@ -30,11 +30,13 @@ class Ai
     /** Feature key => label shown in admin. Settings are ai_feature_<key>. */
     public const FEATURES = [
         'questions' => 'Question drafting',
+        'explain' => 'Explain this question',
     ];
 
     /** Longer explanation shown under each feature switch in admin. */
     public const FEATURE_HELP = [
         'questions' => 'Single AI questions and full assessment drafts.',
+        'explain' => 'Plain-language help with a question while someone takes an assessment, for their team\'s framework and domain. Shared between similar teams, so it\'s nearly free.',
     ];
 
     /** Dollar amount for small AI costs: "$0.00028", "$0.42", "$12.50". */

@@ -143,6 +143,9 @@
                                             <div class="small text-body-secondary">This month</div>
                                             <div class="fs-4 fw-semibold">{{ number_format($ai['usesThisMonth']) }} {{ Str::plural('use', $ai['usesThisMonth']) }}</div>
                                             <div class="small text-body-secondary">≈ {{ \App\Services\Ai\Ai::money($ai['costThisMonth']) }} estimated cost</div>
+                                            @if ($ai['sharedThisMonth'])
+                                                <div class="small text-body-secondary">+ {{ $ai['sharedThisMonth'] }} shared {{ Str::plural('explanation', $ai['sharedThisMonth']) }} reused free</div>
+                                            @endif
                                             @foreach ($ai['byFeature'] as $row)
                                                 <div class="small mt-1">{{ \App\Services\Ai\Ai::FEATURES[$row->feature] ?? $row->feature }}: {{ $row->uses }} {{ Str::plural('use', $row->uses) }} (≈ {{ \App\Services\Ai\Ai::money((float) $row->cost) }})</div>
                                             @endforeach
