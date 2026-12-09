@@ -88,9 +88,20 @@ class DemoDataSeeder extends Seeder
      * deleting them would cascade-delete real assessments' question links.
      *
      * @return array{users: int, teams: int, invites: int} rows removed, by kind
+     *
+     * @throws \RuntimeException when a non-demo team is owned by a demo user
      */
     public function tearDown(): array
     {
+        $blocking = self::realTeamsOwnedByDemoUsers();
+        if ($blocking->isNotEmpty()) {
+            throw new \RuntimeException(
+                'Demo data was not removed: these teams are owned by demo accounts and would be deleted with them: '
+                . $blocking->pluck('name')->implode(', ')
+                . '. Give each one a real owner first (Admin → Teams → Edit).'
+            );
+        }
+
         $counts = self::status();
         unset($counts['assessments']);
 
@@ -133,14 +144,38 @@ class DemoDataSeeder extends Seeder
         return User::where('email', 'like', 'demo.%@example.com');
     }
 
+    /**
+     * Demo teams: a demo team name AND owned by a demo user, so a real team
+     * that happens to share a name (e.g. "Growth Squad") is never matched.
+     */
     private static function demoTeams()
     {
-        return Team::whereIn('name', self::TEAM_NAMES);
+        return Team::whereIn('name', self::TEAM_NAMES)
+            ->whereIn('owner_id', self::demoUsers()->select('id'));
     }
 
+    /**
+     * Non-demo teams owned by a demo user (e.g. an admin made a demo user the
+     * owner of a real team). teams.owner_id cascades on delete, so removing
+     * demo users would silently delete these too; tearDown() refuses instead.
+     */
+    public static function realTeamsOwnedByDemoUsers()
+    {
+        return Team::whereIn('owner_id', self::demoUsers()->select('id'))
+            ->whereNotIn('name', self::TEAM_NAMES)
+            ->orderBy('name')
+            ->get(['id', 'name']);
+    }
+
+    /**
+     * Demo invite codes are exactly "DEMO" + 6 uppercase letters/digits
+     * (seedAdminInvites). Matched case-sensitively: the column's collation is
+     * case-insensitive, and real codes are 10 random mixed-case characters
+     * that can start with "demo"/"Demo".
+     */
     private static function demoInvites()
     {
-        return Invite::where('code', 'like', 'DEMO%');
+        return Invite::whereRaw("REGEXP_LIKE(code, '^DEMO[A-Z0-9]{6}$', 'c')");
     }
 
     // ------------------------------------------------------------------
