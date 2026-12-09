@@ -61,13 +61,10 @@
                                 @enderror
                             </div>
 
-                            {{-- Stripe Price ID --}}
-                            <div class="mb-3">
-                                <label for="stripe_price_id" class="form-label">Stripe Price ID <small class="text-muted">(leave blank for free plan)</small></label>
-                                <input type="text" class="form-control" id="stripe_price_id" name="stripe_price_id" value="{{ old('stripe_price_id') }}" placeholder="price_1ABC...">
-                                @error('stripe_price_id')
-                                <small class="text-danger">{{ $message }}</small>
-                                @enderror
+                            {{-- Stripe (automatic) --}}
+                            <div class="alert alert-info small mb-3">
+                                <i class="bi bi-stripe" aria-hidden="true"></i>
+                                Paid <strong>monthly</strong> or <strong>yearly</strong> plans are created in Stripe automatically when you save, so there's nothing to set up there. Free and lifetime plans aren't sold through Stripe.
                             </div>
 
                             {{-- Limits --}}

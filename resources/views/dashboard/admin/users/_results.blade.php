@@ -41,7 +41,7 @@
                         </form>
                     </td>
                     <td>{{ $user->roles->pluck('name')->join(', ') ?: 'None' }}</td>
-                    <td>{{ $user->subscription->plan->name ?? 'None' }}</td>
+                    <td>{{ $user->planSubscription->plan->name ?? 'None' }}</td>
                     <td class="text-muted small">{{ $user->last_login_at ? $user->last_login_at->format('d/m/Y H:i') : 'Never' }}</td>
                     <td class="text-muted small">{{ $user->created_at->format('d/m/Y H:i') }}</td>
                     <td class="text-center">
@@ -85,7 +85,7 @@
                             <i class="fas fa-shield-alt me-1"></i> {{ $user->roles->pluck('name')->join(', ') ?: 'No role' }}
                         </span>
                         <span class="badge bg-light text-dark border px-3 py-2">
-                            <i class="fas fa-credit-card me-1"></i> {{ $user->subscription->plan->name ?? 'No plan' }}
+                            <i class="fas fa-credit-card me-1"></i> {{ $user->planSubscription->plan->name ?? 'No plan' }}
                         </span>
                     </div>
                     <p class="text-muted small mb-1"><i class="fas fa-clock me-1"></i> Last login: {{ $user->last_login_at ? $user->last_login_at->format('d M Y') : 'Never' }}</p>

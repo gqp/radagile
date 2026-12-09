@@ -5,27 +5,32 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\Searchable;
 use App\Http\Controllers\Concerns\Sortable;
 use App\Models\Plan;
-use App\Models\User;
 use App\Models\Subscription;
+use App\Models\User;
+use App\Services\StripePlanSync;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class SubscriptionController extends Controller
 {
-    use Sortable, Searchable;
+    use Searchable, Sortable;
 
     /**
      * Show all plans for the admin to manage.
      */
-    public function indexPlans(): \Illuminate\View\View
+    public function indexPlans(): View
     {
         $plans = Plan::cached();
+
         return view('dashboard.admin.subscriptions.plans.index', compact('plans'));
     }
 
     /**
      * Show all subscriptions for the admin to manage.
      */
-    public function indexSubscriptions(): \Illuminate\View\View
+    public function indexSubscriptions(): View
     {
         $query = Subscription::with(['user', 'plan']);
         $this->applySearch($query, ['user.name', 'user.email', 'plan.name']);
@@ -42,67 +47,66 @@ class SubscriptionController extends Controller
     /**
      * Show the form to create a new plan.
      */
-    public function createPlan(): \Illuminate\View\View
+    public function createPlan(): View
     {
         $availableFeatures = Plan::$availableFeatures;
+
         return view('dashboard.admin.subscriptions.plans.create', compact('availableFeatures'));
     }
 
-    public function editPlan(Plan $plan): \Illuminate\View\View
+    public function editPlan(Plan $plan): View
     {
         $availableFeatures = Plan::$availableFeatures;
+
         return view('dashboard.admin.subscriptions.plans.edit', compact('plan', 'availableFeatures'));
     }
-
 
     /**
      * Store a new plan in the database.
      */
-    public function storePlan(Request $request): \Illuminate\Http\RedirectResponse
+    public function storePlan(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name'           => 'required|string|max:255',
-            'description'    => 'nullable|string',
-            'price'          => 'required|numeric|min:0',
-            'interval'       => 'required|string|in:free,monthly,yearly,lifetime',
-            'is_active'      => 'required|boolean',
-            'stripe_price_id'=> 'nullable|string|max:255',
-            'max_teams'      => 'required|integer|min:0',
-            'max_members'    => 'required|integer|min:0',
-            'features'       => 'nullable|array',
-            'features.*'     => 'string|in:' . implode(',', array_keys(Plan::$availableFeatures)),
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'price' => 'required|numeric|min:0',
+            'interval' => 'required|string|in:free,monthly,yearly,lifetime',
+            'is_active' => 'required|boolean',
+            'max_teams' => 'required|integer|min:0',
+            'max_members' => 'required|integer|min:0',
+            'features' => 'nullable|array',
+            'features.*' => 'string|in:'.implode(',', array_keys(Plan::$availableFeatures)),
         ]);
 
         $validated['features'] = $request->input('features', []);
 
-        Plan::create($validated);
+        $plan = Plan::create($validated);
 
-        return redirect()->route('admin.plans.index')->with('message', 'Plan created successfully!');
+        return $this->syncWithStripe($plan, 'Plan created');
     }
 
-    public function updatePlan(Request $request, Plan $plan): \Illuminate\Http\RedirectResponse
+    public function updatePlan(Request $request, Plan $plan): RedirectResponse
     {
         $validated = $request->validate([
-            'name'           => 'required|string|max:255',
-            'description'    => 'nullable|string',
-            'price'          => 'required|numeric|min:0',
-            'interval'       => 'required|string|in:free,monthly,yearly,lifetime',
-            'is_active'      => 'required|boolean',
-            'stripe_price_id'=> 'nullable|string|max:255',
-            'max_teams'      => 'required|integer|min:0',
-            'max_members'    => 'required|integer|min:0',
-            'features'       => 'nullable|array',
-            'features.*'     => 'string|in:' . implode(',', array_keys(Plan::$availableFeatures)),
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'price' => 'required|numeric|min:0',
+            'interval' => 'required|string|in:free,monthly,yearly,lifetime',
+            'is_active' => 'required|boolean',
+            'max_teams' => 'required|integer|min:0',
+            'max_members' => 'required|integer|min:0',
+            'features' => 'nullable|array',
+            'features.*' => 'string|in:'.implode(',', array_keys(Plan::$availableFeatures)),
         ]);
 
         $validated['features'] = $request->input('features', []);
 
         $plan->update($validated);
 
-        return redirect()->route('admin.plans.index')->with('message', 'Plan updated successfully!');
+        return $this->syncWithStripe($plan, 'Plan updated');
     }
 
-    public function destroyPlan(Plan $plan): \Illuminate\Http\RedirectResponse
+    public function destroyPlan(Plan $plan): RedirectResponse
     {
         // Check if the plan has associated subscriptions
         if ($plan->subscriptions()->exists()) {
@@ -110,39 +114,70 @@ class SubscriptionController extends Controller
                 ->with('error', 'Cannot delete plan. Subscriptions are associated with it.');
         }
 
+        try {
+            app(StripePlanSync::class)->archive($plan);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
         $plan->delete();
 
         return redirect()->route('admin.plans.index')
-            ->with('message', 'Plan deleted successfully!');
+            ->with('success', 'Plan deleted successfully!');
     }
 
-    public function editSubscription(Subscription $subscription): \Illuminate\View\View
+    /**
+     * Push the plan to Stripe (product + price) and report how it went.
+     * The plan is saved either way; a Stripe problem is shown as a warning.
+     */
+    private function syncWithStripe(Plan $plan, string $done): RedirectResponse
+    {
+        $redirect = redirect()->route('admin.plans.index');
+
+        try {
+            $result = app(StripePlanSync::class)->sync($plan);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $redirect->with('error', "{$done}, but syncing it to Stripe failed: {$e->getMessage()}");
+        }
+
+        return match ($result) {
+            StripePlanSync::SYNCED => $redirect->with('success', "{$done} and synced to Stripe (".(StripePlanSync::liveMode() ? 'live' : 'test').' mode).'),
+            StripePlanSync::NOT_CONFIGURED => $redirect->with('error', "{$done}, but Stripe isn't configured (no STRIPE_SECRET), so it can't be sold yet."),
+            default => $redirect->with('success', "{$done}."),
+        };
+    }
+
+    public function editSubscription(Subscription $subscription): View
     {
         $users = User::all(); // Fetch all users
         $plans = Plan::cached(); // Fetch all plans
-        return view('dashboard.admin.subscriptions.edit', compact('subscription', 'plans','users'));
+
+        return view('dashboard.admin.subscriptions.edit', compact('subscription', 'plans', 'users'));
     }
 
     /**
      * Show the form to create a new subscription.
      */
-    public function createSubscription(): \Illuminate\View\View
+    public function createSubscription(): View
     {
         $users = User::all(); // Fetch all users
         $plans = Plan::cached(); // Fetch all plans
+
         return view('dashboard.admin.subscriptions.create', compact('users', 'plans'));
     }
 
     /**
      * Store a new subscription in the database.
      */
-    public function storeSubscription(Request $request): \Illuminate\Http\RedirectResponse
+    public function storeSubscription(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'user_id'   => 'required|exists:users,id',
-            'plan_id'   => 'required|exists:plans,id',
+            'user_id' => 'required|exists:users,id',
+            'plan_id' => 'required|exists:plans,id',
             'starts_at' => 'required|date',
-            'ends_at'   => 'nullable|date|after_or_equal:starts_at',
+            'ends_at' => 'nullable|date|after_or_equal:starts_at',
             'is_active' => 'required|boolean',
         ]);
 
@@ -151,12 +186,12 @@ class SubscriptionController extends Controller
         return redirect()->route('admin.subscriptions.index')->with('message', 'Subscription created successfully!');
     }
 
-    public function updateSubscription(Request $request, Subscription $subscription): \Illuminate\Http\RedirectResponse
+    public function updateSubscription(Request $request, Subscription $subscription): RedirectResponse
     {
         $validated = $request->validate([
-            'plan_id'   => 'required|exists:plans,id',
+            'plan_id' => 'required|exists:plans,id',
             'starts_at' => 'required|date',
-            'ends_at'   => 'nullable|date|after_or_equal:starts_at',
+            'ends_at' => 'nullable|date|after_or_equal:starts_at',
             'is_active' => 'required|boolean',
         ]);
 
@@ -165,7 +200,7 @@ class SubscriptionController extends Controller
         return redirect()->route('admin.subscriptions.index')->with('message', 'Subscription updated successfully!');
     }
 
-    public function destroySubscription(Subscription $subscription): \Illuminate\Http\RedirectResponse
+    public function destroySubscription(Subscription $subscription): RedirectResponse
     {
         $subscription->delete();
 
@@ -173,7 +208,7 @@ class SubscriptionController extends Controller
             ->with('message', 'Subscription deleted successfully!');
     }
 
-    public function subscribeToFreePlan(): \Illuminate\Http\RedirectResponse
+    public function subscribeToFreePlan(): RedirectResponse
     {
         $user = auth()->user();
 
@@ -184,7 +219,7 @@ class SubscriptionController extends Controller
 
         $freePlan = Plan::where('interval', 'free')->where('is_active', true)->first();
 
-        if (!$freePlan) {
+        if (! $freePlan) {
             return redirect()->route('user.dashboard')
                 ->with('error', 'The free plan is not available at this time.');
         }
@@ -201,23 +236,22 @@ class SubscriptionController extends Controller
             ->with('success', 'You are now on the free plan.');
     }
 
-    public function accessFeature(): \Illuminate\Http\JsonResponse
+    public function accessFeature(): JsonResponse
     {
         $user = auth()->user();
         $subscription = $user->activeSubscription();
 
-        if (!$subscription) {
+        if (! $subscription) {
             return response()->json(['access' => false, 'message' => 'No active subscription.'], 403);
         }
 
         return response()->json(['access' => true, 'plan' => $subscription->plan->name]);
     }
 
-    public function checkFreeTier(): \Illuminate\Http\JsonResponse
+    public function checkFreeTier(): JsonResponse
     {
         $user = auth()->user();
 
         return response()->json(['on_free_tier' => $user->onFreeTier()]);
     }
-
 }
