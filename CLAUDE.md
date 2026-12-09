@@ -14,6 +14,7 @@ The product is **Radagile** (radagile.com). It was renamed from **Radigile** (ra
 - `php artisan migrate:fresh --seed` — rebuild the local DB with just the admin and reference data (local only). Add sample data with `php artisan db:seed --class=DemoDataSeeder` or the admin settings button.
 - `php artisan test` — PHPUnit against the separate `radagile_testing` MySQL DB (set in `phpunit.xml`; same user/password as `.env`). Feature tests use `RefreshDatabase`. `Tests\TestCase` refuses to run unless the DB name ends in `_testing` — if it trips, run `php artisan config:clear` (cached config bypasses `phpunit.xml`).
 - `vendor/bin/pint` — code style.
+- CI: `.github/workflows/tests.yml` runs `php artisan test` on every pull request and push to `main` (PHP 8.5, MySQL 8.4 `radagile_testing`, assets built first because pages use `@vite`). Keep it green before merging.
 
 ## Local environment
 
