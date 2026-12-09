@@ -27,7 +27,7 @@ class AssessmentContextBuilder
 
     public function build(Team $team): array
     {
-        $team->loadMissing(['members', 'domain', 'team_frameq']);
+        $team->loadMissing(['members', 'domain', 'framework']);
 
         $assessments = $this->nonDemoClosedAssessments($team);
         $history = $this->historySignal($assessments);
@@ -38,7 +38,7 @@ class AssessmentContextBuilder
             'id' => $team->id,
             'name' => $team->name,
             'size' => $team->members->count(),
-            'framework' => $team->team_frameq?->name,
+            'framework' => $team->framework?->name,
             'domain' => $team->domain?->name,
             'age_days' => (int) $team->created_at->diffInDays(now()),
         ];

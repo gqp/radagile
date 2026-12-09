@@ -32,7 +32,7 @@ class UserTeamJoinRequestController extends Controller
         $excludeIds = $memberTeamIds->merge($ownedTeamIds)->unique();
 
         // Public teams are visible to everyone; private ones are invite-only.
-        $query = Team::with(['owner', 'members', 'team_frameq'])
+        $query = Team::with(['owner', 'members', 'framework'])
             ->public()
             ->whereNotIn('id', $excludeIds);
         $this->applySearch($query, ['name', 'description']);

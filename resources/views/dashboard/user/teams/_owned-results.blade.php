@@ -30,7 +30,7 @@
                     <td class="text-center">
                         @include('dashboard.partials.mini-radar', ['team' => $team, 'size' => 44])
                     </td>
-                    <td class="text-muted small">{{ $team->team_frameq->name ?? '—' }}</td>
+                    <td class="text-muted small">{{ $team->framework->name ?? '—' }}</td>
                     <td class="text-center">{{ $team->members->count() }}</td>
                     <td class="text-center">
                         @if($team->pending_count > 0)
@@ -83,7 +83,7 @@
                     @endif
                     <div class="d-flex flex-wrap gap-2 mb-3">
                         <span class="badge bg-light text-dark border px-3 py-2">
-                            <i class="fas fa-diagram-project me-1"></i> {{ $team->team_frameq->name ?? '—' }}
+                            <i class="fas fa-diagram-project me-1"></i> {{ $team->framework->name ?? '—' }}
                         </span>
                         <span class="badge bg-light text-dark border px-3 py-2">
                             <i class="fas fa-user-friends me-1"></i> {{ $team->members->count() }} member{{ $team->members->count() === 1 ? '' : 's' }}

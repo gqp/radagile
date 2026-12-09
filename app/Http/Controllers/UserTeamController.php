@@ -39,7 +39,7 @@ class UserTeamController extends Controller
             ->get();
 
         $ownedQuery = $user->teamsOwned()
-            ->with(['team_frameq', 'members'])
+            ->with(['framework', 'members'])
             ->withCount(['invitations as pending_count' => fn($q) =>
                 $q->where(fn($q2) => $q2->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ])
@@ -49,7 +49,7 @@ class UserTeamController extends Controller
         $ownedTeams = $ownedQuery->paginate(15, ['*'], 'owned_page')->withQueryString();
 
         $memberQuery = $user->teamsMemberOf()
-            ->with(['owner', 'team_frameq'])
+            ->with(['owner', 'framework'])
             ->withPivot('role', 'created_at');
         $this->applySearch($memberQuery, ['name', 'description'], 'member_search');
         $this->applySort($memberQuery, ['name'], 'name', 'asc', 'member_sort', 'member_dir');
@@ -100,7 +100,7 @@ class UserTeamController extends Controller
     {
         $userId = Auth::id();
 
-        $team = Team::with(['members', 'owner', 'domain', 'team_frameq', 'assessments.questions', 'assessments.results'])
+        $team = Team::with(['members', 'owner', 'domain', 'framework', 'assessments.questions', 'assessments.results'])
             ->where('id', $id)
             ->where(function ($q) use ($userId) {
                 $q->where('owner_id', $userId)
