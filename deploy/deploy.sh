@@ -91,9 +91,14 @@ main() {
     STEP="permissions"
     chown -R larasail:www-data bootstrap/cache storage
     chmod -R ug+rwX bootstrap/cache storage
-    STEP="queue:restart"; php artisan queue:restart   # no-op with QUEUE_CONNECTION=sync
+    STEP="queue:restart"; php artisan queue:restart
     # Needed if opcache.validate_timestamps=0 (deploy/php/performance.ini).
     STEP="reload php-fpm"; systemctl reload "$PHP_FPM"
+    # Background worker (deploy/systemd/radagile-queue.service), if installed:
+    # restart so it runs the new code.
+    if systemctl list-unit-files radagile-queue.service >/dev/null 2>&1 && systemctl is-enabled --quiet radagile-queue; then
+        STEP="restart queue worker"; systemctl restart radagile-queue
+    fi
     STEP="up";        php artisan up
     trap - ERR
 

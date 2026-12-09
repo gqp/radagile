@@ -94,6 +94,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['web', 'auth', 'verified', '
     Route::post('/settings/demo-data', [AdminController::class, 'runDemoDataSeeder'])->name('admin.demo-data.run');
     Route::delete('/settings/demo-data', [AdminController::class, 'removeDemoData'])->name('admin.demo-data.remove');
     Route::post('/settings/homepage', [AdminController::class, 'updateHomepage'])->name('admin.homepage.update');
+    Route::post('/settings/ai', [AdminController::class, 'updateAi'])->name('admin.ai.update');
     Route::get('/homepage-preview', [HomeController::class, 'landing'])->name('admin.homepage.preview');
     Route::put('/admin/update-profile', [AdminController::class, 'updateProfile'])->name('admin.updateProfile');
     Route::put('/admin/update-name', [AdminController::class, 'updateName'])->name('admin.updateName');

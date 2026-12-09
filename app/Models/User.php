@@ -153,10 +153,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function planHasFeature(string $feature): bool
     {
-        // AI features need an Anthropic key, whatever the plan says.
-        if ($feature === 'ai-question-generation' && blank(config('services.anthropic.api_key'))) {
-            return false;
-        }
 
         if ($this->hasPermissionTo('access-admin-panel')) {
             return true;

@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\RunDemoDataSeeder;
+use App\Models\AiUsage;
+use App\Models\Plan;
 use App\Models\Setting;
+use App\Services\Ai\Ai;
 use Database\Seeders\DemoDataSeeder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,9 +23,26 @@ class AdminController extends Controller
 
     public function settings()
     {
+        $monthStart = now()->startOfMonth();
+
         return view('dashboard.admin.settings', [
             'demoData' => DemoDataSeeder::status(),
             'demoDataQueued' => $this->demoDataJobQueued(),
+            'ai' => [
+                'configured' => Ai::configured(),
+                'model' => config('services.anthropic.model'),
+                'features' => collect(Ai::FEATURES)->map(fn ($label, $key) => [
+                    'key' => $key,
+                    'label' => $label,
+                    'on' => (bool) Setting::get('ai_feature_'.$key),
+                ])->values(),
+                'enabled' => (bool) Setting::get('ai_enabled'),
+                'usesThisMonth' => AiUsage::where('status', 'success')->where('created_at', '>=', $monthStart)->count(),
+                'costThisMonth' => (float) AiUsage::where('created_at', '>=', $monthStart)->sum('cost_usd'),
+                'byFeature' => AiUsage::where('created_at', '>=', $monthStart)->where('status', 'success')
+                    ->selectRaw('feature, count(*) as uses, sum(cost_usd) as cost')->groupBy('feature')->get(),
+                'plans' => Plan::orderBy('price')->get(['id', 'name', 'ai_monthly_limit']),
+            ],
         ]);
     }
 
@@ -58,6 +78,20 @@ class AdminController extends Controller
      * (assessments, responses, subscriptions, etc.) via foreign keys, so
      * this is fast enough to run inline rather than queueing it.
      */
+    /**
+     * Admin → Settings → AI assistant: the master switch and one switch per
+     * feature. Limits per plan are set on each plan.
+     */
+    public function updateAi(Request $request)
+    {
+        Setting::updateOrCreate(['name' => 'ai_enabled'], ['value' => $request->boolean('ai_enabled')]);
+        foreach (array_keys(Ai::FEATURES) as $key) {
+            Setting::updateOrCreate(['name' => 'ai_feature_'.$key], ['value' => $request->boolean('ai_feature_'.$key)]);
+        }
+
+        return redirect()->route('admin.settings')->with('success', 'AI assistant settings saved.');
+    }
+
     /**
      * Admin → Settings → Live homepage: switch "/" between the Coming Soon
      * page and the landing page.

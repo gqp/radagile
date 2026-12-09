@@ -1,0 +1,19 @@
+# Background job worker for radagile.com (AI drafting, queued emails, demo data).
+# Install: cp deploy/systemd/radagile-queue.service /etc/systemd/system/
+#          systemctl daemon-reload && systemctl enable --now radagile-queue
+# Requires QUEUE_CONNECTION=database in /var/www/laravel/.env.
+# deploy.sh restarts it after each deploy so it runs the new code.
+[Unit]
+Description=Radagile queue worker
+After=network.target mysql.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/laravel
+ExecStart=/usr/bin/php8.5 /var/www/laravel/artisan queue:work --sleep=3 --tries=1 --timeout=150 --max-time=3600
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

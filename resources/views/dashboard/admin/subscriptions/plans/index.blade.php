@@ -49,7 +49,8 @@
                                             </td>
                                             <td>
                                                 <small>Teams: <strong>{{ $plan->max_teams }}</strong></small><br>
-                                                <small>Members: <strong>{{ $plan->max_members }}</strong></small>
+                                                <small>Members: <strong>{{ $plan->max_members }}</strong></small><br>
+                                                <small>AI uses/month: <strong>{{ $plan->ai_monthly_limit === null ? 'Unlimited' : $plan->ai_monthly_limit }}</strong></small>
                                             </td>
                                             <td>
                                                 @forelse ($plan->features ?? [] as $feature)

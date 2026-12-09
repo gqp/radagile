@@ -147,7 +147,7 @@ class QuestionController extends Controller
             'framework'   => 'nullable|string|max:100',
         ]);
 
-        $result = $generator->generate($request->description, $request->category, $request->framework);
+        $result = $generator->generate($request->user(), $request->description, $request->category, $request->framework);
 
         if (isset($result['error'])) {
             return response()->json(['error' => $result['error']], $result['status']);

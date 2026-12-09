@@ -21,7 +21,7 @@
     @endif
 
     {{-- AI Generation Panel (only when an Anthropic key is configured) --}}
-    @if (filled(config('services.anthropic.api_key')))
+    @if (\App\Services\Ai\Ai::enabled('questions'))
     <div class="card shadow-sm mb-4 border-primary">
         <div class="card-header bg-primary text-white d-flex align-items-center gap-2">
             <i class="fas fa-robot"></i>

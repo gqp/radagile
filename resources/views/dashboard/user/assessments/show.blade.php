@@ -141,7 +141,7 @@
             </div>
 
             {{-- Generate Full Assessment with AI (draft only, plan-gated) --}}
-            @if ($isOwner && $assessment->isDraft() && auth()->user()->planHasFeature('ai-question-generation'))
+            @if ($isOwner && $assessment->isDraft() && \App\Services\Ai\Ai::allowed(auth()->user(), 'questions'))
             <div class="card shadow-sm mb-4 border-primary" id="aiBatchPanel"
                  data-context-url="{{ route('user.assessments.ai.context', $assessment) }}"
                  data-generate-url="{{ route('user.assessments.ai.generate-batch', $assessment) }}"
@@ -153,6 +153,7 @@
                     <i class="bi bi-stars"></i>
                     <strong>Generate Full Assessment</strong>
                     <span class="badge bg-light text-primary ms-1">Beta</span>
+                    <x-ai-uses-left class="ms-auto text-white" />
                 </div>
                 <div class="card-body">
                     <p class="text-muted small mb-3">Draft a full set of questions tailored to this team — its framework, domain, and (if it's been assessed before) its maturity history. Review and edit before anything is added.</p>
@@ -196,7 +197,7 @@
             @endif
 
             {{-- Generate with AI (draft only, plan-gated) --}}
-            @if ($isOwner && $assessment->isDraft() && auth()->user()->planHasFeature('ai-question-generation'))
+            @if ($isOwner && $assessment->isDraft() && \App\Services\Ai\Ai::allowed(auth()->user(), 'questions'))
             <div class="card shadow-sm mb-4 border-primary" id="aiPanel"
                  data-generate-url="{{ route('user.assessments.questions.generate-ai', $assessment) }}"
                  data-create-url="{{ route('user.assessments.questions.create-ai', $assessment) }}">
@@ -204,6 +205,7 @@
                     <i class="bi bi-robot"></i>
                     <strong>Generate with AI</strong>
                     <span class="badge bg-light text-primary ms-1">Beta</span>
+                    <x-ai-uses-left class="ms-auto text-white" />
                 </div>
                 <div class="card-body">
                     <p class="text-muted small mb-3">Describe what you want to assess and AI will generate a question with a full 0–4 maturity rubric. Review and edit before it's added.</p>

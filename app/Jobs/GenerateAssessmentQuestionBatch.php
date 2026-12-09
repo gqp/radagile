@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\Assessment;
+use App\Models\User;
 use App\Services\AiQuestionGenerator;
 use App\Services\AssessmentContextBuilder;
 use Illuminate\Bus\Queueable;
@@ -29,26 +30,35 @@ class GenerateAssessmentQuestionBatch implements ShouldQueue
 
     public function __construct(
         private int $assessmentId,
+        private int $userId,
         private string $requestId,
         private ?string $note,
         private int $count,
-    ) {
-    }
+    ) {}
 
     public function handle(AiQuestionGenerator $generator, AssessmentContextBuilder $contextBuilder): void
     {
         $assessment = Assessment::find($this->assessmentId);
 
-        if (!$assessment) {
+        if (! $assessment) {
             $this->storeResult(['status' => 'failed', 'error' => 'Assessment no longer exists.']);
+
             return;
         }
 
         $context = $contextBuilder->build($assessment->team);
-        $result = $generator->generateBatch($context, $this->note, $this->count);
+        $user = User::find($this->userId);
+        if (! $user) {
+            $this->storeResult(['status' => 'failed', 'error' => 'Your account could not be found.']);
+
+            return;
+        }
+
+        $result = $generator->generateBatch($user, $context, $this->note, $this->count);
 
         if (isset($result['error'])) {
             $this->storeResult(['status' => 'failed', 'error' => $result['error']]);
+
             return;
         }
 
@@ -59,19 +69,19 @@ class GenerateAssessmentQuestionBatch implements ShouldQueue
         $drafts = collect($result['questions'])->map(function ($q) use ($candidatesByRef) {
             if ($q['source'] === 'candidate' && $candidate = $candidatesByRef->get($q['ref'] ?? null)) {
                 return [
-                    'source'      => 'candidate',
+                    'source' => 'candidate',
                     'question_id' => $candidate['id'],
-                    'text'        => $candidate['text'],
-                    'category'    => $candidate['category'],
-                    'tips'        => $candidate['tips'],
+                    'text' => $candidate['text'],
+                    'category' => $candidate['category'],
+                    'tips' => $candidate['tips'],
                 ];
             }
 
             return [
-                'source'   => 'new',
-                'text'     => $q['text'] ?? '',
+                'source' => 'new',
+                'text' => $q['text'] ?? '',
                 'category' => $q['category'] ?? '',
-                'tips'     => $q['tips'] ?? [],
+                'tips' => $q['tips'] ?? [],
             ];
         })->filter(fn ($d) => $d['source'] === 'candidate' || $d['text'] !== '')->values();
 

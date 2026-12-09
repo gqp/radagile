@@ -87,6 +87,16 @@
                                 </div>
                             </div>
 
+                            {{-- AI uses --}}
+                            <div class="mb-3">
+                                <label for="ai_monthly_limit" class="form-label">AI uses per user per month</label>
+                                <input type="number" class="form-control" id="ai_monthly_limit" name="ai_monthly_limit" value="{{ old('ai_monthly_limit', 25) }}" min="0" placeholder="Unlimited">
+                                <small class="text-muted">How many times each user on this plan can use the AI assistant per month. Leave blank for unlimited, 0 for none.</small>
+                                @error('ai_monthly_limit')
+                                <small class="text-danger">{{ $message }}</small>
+                                @enderror
+                            </div>
+
                             {{-- Plan Status --}}
                             <div class="mb-3">
                                 <label for="is_active" class="form-label">Plan Status</label>
