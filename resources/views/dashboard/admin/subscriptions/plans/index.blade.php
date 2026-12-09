@@ -50,11 +50,15 @@
                                             <td>
                                                 <small>Teams: <strong>{{ $plan->max_teams }}</strong></small><br>
                                                 <small>Members: <strong>{{ $plan->max_members }}</strong></small><br>
-                                                <small>AI uses/month: <strong>{{ $plan->ai_monthly_limit === null ? 'Unlimited' : $plan->ai_monthly_limit }}</strong></small>
+                                                <small>AI: <strong>{{ collect(\App\Services\Ai\Ai::planFeatures())->filter(fn ($l, $k) => $plan->hasFeature($k))->values()->implode(', ') ?: 'None' }}</strong>
+                                                    @if (collect($plan->features ?? [])->contains(fn ($f) => str_starts_with($f, 'ai-')))
+                                                        ({{ $plan->ai_monthly_limit === null ? 'unlimited' : $plan->ai_monthly_limit.'/month' }})
+                                                    @endif
+                                                </small>
                                             </td>
                                             <td>
-                                                @forelse ($plan->features ?? [] as $feature)
-                                                    <span class="badge bg-primary me-1 mb-1" style="font-size:.7rem">{{ $feature }}</span>
+                                                @forelse (collect($plan->features ?? [])->reject(fn ($f) => str_starts_with($f, 'ai-')) as $feature)
+                                                    <span class="badge bg-primary me-1 mb-1" style="font-size:.7rem">{{ \App\Models\Plan::$availableFeatures[$feature] ?? $feature }}</span>
                                                 @empty
                                                     <span class="text-muted small">None</span>
                                                 @endforelse

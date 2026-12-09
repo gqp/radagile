@@ -7,6 +7,7 @@ use App\Http\Controllers\Concerns\Sortable;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Services\Ai\Ai;
 use App\Services\StripePlanSync;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -76,7 +77,7 @@ class SubscriptionController extends Controller
             'max_members' => 'required|integer|min:0',
             'ai_monthly_limit' => 'nullable|integer|min:0',
             'features' => 'nullable|array',
-            'features.*' => 'string|in:'.implode(',', array_keys(Plan::$availableFeatures)),
+            'features.*' => 'string|in:'.implode(',', array_merge(array_keys(Plan::$availableFeatures), array_keys(Ai::planFeatures()))),
         ]);
 
         $validated['features'] = $request->input('features', []);
@@ -98,7 +99,7 @@ class SubscriptionController extends Controller
             'max_members' => 'required|integer|min:0',
             'ai_monthly_limit' => 'nullable|integer|min:0',
             'features' => 'nullable|array',
-            'features.*' => 'string|in:'.implode(',', array_keys(Plan::$availableFeatures)),
+            'features.*' => 'string|in:'.implode(',', array_merge(array_keys(Plan::$availableFeatures), array_keys(Ai::planFeatures()))),
         ]);
 
         $validated['features'] = $request->input('features', []);

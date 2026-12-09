@@ -188,4 +188,33 @@ class AiAssistantTest extends TestCase
         $this->actingAs($this->admin)->get(route('admin.settings'))
             ->assertOk()->assertSee('1 use')->assertDontSee('1 uses')->assertSee('$0.00028');
     }
+
+    public function test_admins_choose_which_plans_get_each_ai_tool(): void
+    {
+        $free = Plan::free();
+        $this->assertTrue($free->hasFeature('ai-questions'), 'existing plans keep question drafting');
+        $this->assertTrue(Ai::allowed($this->owner, 'questions'));
+
+        $this->actingAs($this->admin)->put(route('admin.plans.update', $free), [
+            'name' => $free->name, 'description' => $free->description, 'price' => 0, 'interval' => 'free',
+            'is_active' => 1, 'max_teams' => 1, 'max_members' => 5, 'ai_monthly_limit' => 25,
+            'features' => [], // AI tools all unticked
+        ])->assertRedirect();
+
+        $this->assertFalse($free->fresh()->hasFeature('ai-questions'));
+        $this->assertFalse(Ai::allowed($this->owner, 'questions'));
+        $this->assertTrue(Ai::allowed($this->admin, 'questions'), 'admins always have every tool');
+
+        try {
+            app(Ai::class)->generate($this->owner, 'questions', 'x');
+            $this->fail('plan without the tool should be blocked');
+        } catch (AiUnavailableException $e) {
+            $this->assertStringContainsString("plan doesn't include", $e->getMessage());
+        }
+        $this->assertSame([], $this->api->requests);
+
+        $this->actingAs($this->admin)->get(route('admin.plans.edit', $free))
+            ->assertOk()->assertSee('AI tools')->assertSee('name="features[]" value="ai-questions"', false);
+        $this->actingAs($this->admin)->get(route('admin.settings'))->assertOk()->assertSee('No AI');
+    }
 }

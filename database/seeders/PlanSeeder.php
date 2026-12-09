@@ -16,6 +16,7 @@ class PlanSeeder extends Seeder
                 'price' => 0.00,
                 'interval' => 'free',
                 'ai_monthly_limit' => 25, // AI uses per user per month
+                'features' => json_encode(['ai-questions']), // AI tools on this plan
                 'is_active' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -26,6 +27,7 @@ class PlanSeeder extends Seeder
                 'price' => 9.99,
                 'interval' => 'monthly',
                 'ai_monthly_limit' => 200, // AI uses per user per month
+                'features' => json_encode(['ai-questions']), // AI tools on this plan
                 'is_active' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -36,6 +38,7 @@ class PlanSeeder extends Seeder
                 'price' => 99.99,
                 'interval' => 'yearly',
                 'ai_monthly_limit' => 200, // AI uses per user per month
+                'features' => json_encode(['ai-questions']), // AI tools on this plan
                 'is_active' => true,
                 'created_at' => now(),
                 'updated_at' => now(),

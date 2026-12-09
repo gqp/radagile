@@ -87,13 +87,23 @@
                                 </div>
                             </div>
 
-                            {{-- AI uses --}}
-                            <div class="mb-3">
-                                <label for="ai_monthly_limit" class="form-label">AI uses per user per month</label>
-                                <input type="number" class="form-control" id="ai_monthly_limit" name="ai_monthly_limit" value="{{ old('ai_monthly_limit', 25) }}" min="0" placeholder="Unlimited">
-                                <small class="text-muted">How many times each user on this plan can use the AI assistant per month. Leave blank for unlimited, 0 for none.</small>
+                            {{-- AI tools (stored as plan features "ai-<tool>") --}}
+                            <div class="mb-4 p-3 border rounded-3">
+                                <span class="form-label fw-semibold d-block mb-1"><i class="bi bi-stars" aria-hidden="true"></i> AI tools</span>
+                                <p class="small text-muted mb-2">Which AI tools people on this plan can use. Admins always have every tool.</p>
+                                @php $currentAi = old('features', array_keys(\App\Services\Ai\Ai::planFeatures())); @endphp
+                                @foreach (\App\Services\Ai\Ai::planFeatures() as $key => $label)
+                                    <div class="form-check form-switch mb-1">
+                                        <input class="form-check-input ai-feature-check" type="checkbox" role="switch" name="features[]" value="{{ $key }}" id="feature_{{ $key }}" @checked(in_array($key, $currentAi ?? []))>
+                                        <label class="form-check-label" for="feature_{{ $key }}">{{ $label }}</label>
+                                    </div>
+                                @endforeach
+
+                                <label for="ai_monthly_limit" class="form-label mt-3 mb-1">AI uses per user per month</label>
+                                <input type="number" class="form-control" id="ai_monthly_limit" name="ai_monthly_limit" value="{{ old('ai_monthly_limit', 25) }}" min="0" placeholder="Unlimited" style="max-width: 12rem">
+                                <small class="text-muted">Shared across all AI tools. Leave blank for unlimited.</small>
                                 @error('ai_monthly_limit')
-                                <small class="text-danger">{{ $message }}</small>
+                                <small class="text-danger d-block">{{ $message }}</small>
                                 @enderror
                             </div>
 

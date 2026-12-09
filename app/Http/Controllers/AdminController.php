@@ -42,7 +42,7 @@ class AdminController extends Controller
                 'costThisMonth' => (float) AiUsage::where('created_at', '>=', $monthStart)->sum('cost_usd'),
                 'byFeature' => AiUsage::where('created_at', '>=', $monthStart)->where('status', 'success')
                     ->selectRaw('feature, count(*) as uses, sum(cost_usd) as cost')->groupBy('feature')->get(),
-                'plans' => Plan::orderBy('price')->get(['id', 'name', 'ai_monthly_limit']),
+                'plans' => Plan::orderBy('price')->get(['id', 'name', 'ai_monthly_limit', 'features']),
             ],
         ]);
     }
