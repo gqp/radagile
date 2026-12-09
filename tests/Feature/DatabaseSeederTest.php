@@ -23,9 +23,9 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame(1, User::count());
         $this->assertSame(0, Team::count());
         $this->assertSame(0, Assessment::count());
-        // Only the starter library (5 per standard practice) from migration
-        // 2026_12_09_000006; demo questions come from DemoDataSeeder.
-        $this->assertSame(25, Question::count());
+        // Only the starter library (5 per practice, 8 practices) from the
+        // 2026_12_09_000006/7 migrations; demo questions come from DemoDataSeeder.
+        $this->assertSame(40, Question::count());
 
         $this->assertGreaterThan(0, Plan::count());
         $this->assertGreaterThan(0, TeamMemberRole::count());

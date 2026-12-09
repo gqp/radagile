@@ -24,9 +24,9 @@ class StandardPracticesTest extends TestCase
         $this->assertTrue(QuestionCategory::where('name', 'Team Collaboration')->firstOrFail()->frameworks()->doesntExist());
     }
 
-    public function test_each_standard_practice_has_starter_questions_with_rubrics(): void
+    public function test_every_practice_has_five_starter_questions_with_rubrics(): void
     {
-        foreach (['Daily Standup', 'Sprint Planning', 'Retrospectives', 'Backlog Grooming', 'Team Collaboration'] as $name) {
+        foreach (['Daily Standup', 'Sprint Planning', 'Retrospectives', 'Backlog Grooming', 'Team Collaboration', 'Code Quality & Technical Debt', 'Cross-Team Dependencies', 'Incident Response'] as $name) {
             $category = QuestionCategory::where('name', $name)->firstOrFail();
             $questions = $category->questions()->where('is_active', true)->get();
 
