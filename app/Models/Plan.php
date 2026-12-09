@@ -22,6 +22,7 @@ class Plan extends Model
         'stripe_livemode',
         'max_teams',
         'max_members',
+        'ai_monthly_limit',
         'features',
     ];
 
@@ -29,6 +30,7 @@ class Plan extends Model
         'is_active' => 'boolean',
         'features' => 'array',
         'stripe_livemode' => 'boolean',
+        'ai_monthly_limit' => 'integer',
     ];
 
     /**
@@ -54,7 +56,6 @@ class Plan extends Model
     public static array $availableFeatures = [
         'view-results-detail' => 'Detailed Results & Analytics',
         'export-results' => 'Export Results (CSV)',
-        'ai-question-generation' => 'AI Question Generation',
     ];
 
     /**

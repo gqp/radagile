@@ -338,7 +338,7 @@ class UserJourneysTest extends TestCase
 
         $this->step('AI generation is hidden without an Anthropic key', function () use ($admin) {
             config(['services.anthropic.api_key' => null]);
-            if ($admin->planHasFeature('ai-question-generation')) {
+            if (\App\Services\Ai\Ai::allowed($admin, 'questions')) {
                 throw new \RuntimeException('AI offered without a key');
             }
             $this->actingAs($admin)->get(route('admin.questions.create'))->assertOk()->assertDontSee('Generate with AI');

@@ -106,6 +106,63 @@
                                 </form>
                             </div>
 
+                            {{-- AI assistant --}}
+                            <div class="mt-4 mb-4" id="ai-assistant">
+                                <h5 class="text-secondary"><i class="bi bi-stars"></i> AI assistant</h5>
+                                <hr>
+                                @if (! $ai['configured'])
+                                    <div class="alert alert-warning small">
+                                        <strong>No Anthropic API key.</strong> AI features stay hidden until <code>ANTHROPIC_API_KEY</code> is set on the server.
+                                    </div>
+                                @else
+                                    <p class="small text-body-secondary mb-3">Model: <code>{{ $ai['model'] }}</code></p>
+                                @endif
+
+                                <form action="{{ route('admin.ai.update') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="ai_enabled" value="0">
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" role="switch" name="ai_enabled" value="1" id="ai_enabled" @checked($ai['enabled'])>
+                                        <label class="form-check-label fw-semibold" for="ai_enabled">AI assistant on</label>
+                                        <div class="form-text mt-0">Master switch. Off hides every AI feature for everyone.</div>
+                                    </div>
+                                    @foreach ($ai['features'] as $feature)
+                                        <input type="hidden" name="ai_feature_{{ $feature['key'] }}" value="0">
+                                        <div class="form-check form-switch mb-2 ms-4">
+                                            <input class="form-check-input" type="checkbox" role="switch" name="ai_feature_{{ $feature['key'] }}" value="1" id="ai_feature_{{ $feature['key'] }}" @checked($feature['on'])>
+                                            <label class="form-check-label" for="ai_feature_{{ $feature['key'] }}">{{ $feature['label'] }}</label>
+                                        </div>
+                                    @endforeach
+                                    <button type="submit" class="btn btn-primary btn-sm mt-2">Save AI settings</button>
+                                </form>
+
+                                <div class="row g-3 mt-2">
+                                    <div class="col-sm-6">
+                                        <div class="border rounded-3 p-3 h-100">
+                                            <div class="small text-body-secondary">This month</div>
+                                            <div class="fs-4 fw-semibold">{{ number_format($ai['usesThisMonth']) }} uses</div>
+                                            <div class="small text-body-secondary">≈ ${{ number_format($ai['costThisMonth'], 2) }} estimated cost</div>
+                                            @foreach ($ai['byFeature'] as $row)
+                                                <div class="small mt-1">{{ \App\Services\Ai\Ai::FEATURES[$row->feature] ?? $row->feature }}: {{ $row->uses }} (≈ ${{ number_format($row->cost, 3) }})</div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="border rounded-3 p-3 h-100">
+                                            <div class="small text-body-secondary mb-1">AI uses per user per month</div>
+                                            @foreach ($ai['plans'] as $plan)
+                                                <div class="small d-flex justify-content-between">
+                                                    <span>{{ $plan->name }}</span>
+                                                    <strong>{{ $plan->ai_monthly_limit === null ? 'Unlimited' : $plan->ai_monthly_limit }}</strong>
+                                                </div>
+                                            @endforeach
+                                            <a href="{{ route('admin.plans.index') }}" class="small d-inline-block mt-2">Change limits in Plans</a>
+                                            <div class="form-text">Admins are unlimited.</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
                             {{-- Developer Tools --}}
                             <div class="mt-4">
                                 <h5 class="text-secondary">

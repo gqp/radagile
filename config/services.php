@@ -33,7 +33,14 @@ return [
 
     'anthropic' => [
         'api_key' => env('ANTHROPIC_API_KEY'),
-        'model'   => env('ANTHROPIC_MODEL', 'claude-sonnet-4-6'),
+        // Claude Haiku 5.5: the low-cost model all AI features use.
+        'model' => env('ANTHROPIC_MODEL', 'claude-haiku-5-5'),
+        // USD per million tokens [input, output], for the usage/cost log.
+        'prices' => [
+            'claude-haiku-5-5' => [0.10, 0.50],
+            'claude-sonnet-5-5' => [2.00, 10.00],
+            'claude-opus-5-5' => [4.00, 20.00],
+        ],
     ],
 
 ];

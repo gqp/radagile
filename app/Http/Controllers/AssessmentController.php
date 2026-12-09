@@ -14,6 +14,7 @@ use App\Models\QuestionCategory;
 use App\Models\Team;
 use App\Models\User;
 use App\Jobs\GenerateAssessmentQuestionBatch;
+use App\Services\Ai\Ai;
 use App\Services\AiQuestionGenerator;
 use App\Services\AssessmentContextBuilder;
 use App\Services\TeamMaturityService;
@@ -168,7 +169,7 @@ class AssessmentController extends Controller
             ->get();
 
         // planHasFeature() already returns true for admins (access-admin-panel bypass).
-        $aiGenerationEnabled = $user->planHasFeature('ai-question-generation');
+        $aiGenerationEnabled = Ai::allowed($user, 'questions');
 
         return view('dashboard.user.assessments.create', compact('teams', 'templates', 'aiGenerationEnabled'));
     }
@@ -426,7 +427,7 @@ class AssessmentController extends Controller
             'category'    => 'nullable|string|max:100',
         ]);
 
-        $result = $generator->generate($request->description, $request->category);
+        $result = $generator->generate($request->user(), $request->description, $request->category, $assessment->team->framework?->name, $assessment->team_id);
 
         if (isset($result['error'])) {
             return response()->json(['error' => $result['error']], $result['status']);
@@ -514,6 +515,7 @@ class AssessmentController extends Controller
 
         GenerateAssessmentQuestionBatch::dispatch(
             $assessment->id,
+            $request->user()->id,
             $requestId,
             $validated['note'] ?? null,
             $validated['count'] ?? 8,
@@ -698,6 +700,6 @@ class AssessmentController extends Controller
     {
         $this->authorizeOwner($assessment);
         abort_unless($assessment->isDraft(), 403, 'Cannot modify a published assessment.');
-        abort_unless(auth()->user()->planHasFeature('ai-question-generation'), 403, 'Your plan does not include AI question generation.');
+        abort_unless(Ai::allowed(auth()->user(), 'questions'), 403, "AI question drafting isn't available right now, or you've used this month's AI uses.");
     }
 }

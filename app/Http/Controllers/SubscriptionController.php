@@ -74,6 +74,7 @@ class SubscriptionController extends Controller
             'is_active' => 'required|boolean',
             'max_teams' => 'required|integer|min:0',
             'max_members' => 'required|integer|min:0',
+            'ai_monthly_limit' => 'nullable|integer|min:0',
             'features' => 'nullable|array',
             'features.*' => 'string|in:'.implode(',', array_keys(Plan::$availableFeatures)),
         ]);
@@ -95,6 +96,7 @@ class SubscriptionController extends Controller
             'is_active' => 'required|boolean',
             'max_teams' => 'required|integer|min:0',
             'max_members' => 'required|integer|min:0',
+            'ai_monthly_limit' => 'nullable|integer|min:0',
             'features' => 'nullable|array',
             'features.*' => 'string|in:'.implode(',', array_keys(Plan::$availableFeatures)),
         ]);

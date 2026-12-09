@@ -15,6 +15,7 @@ class PlanSeeder extends Seeder
                 'description' => 'A free plan for testing purposes.',
                 'price' => 0.00,
                 'interval' => 'free',
+                'ai_monthly_limit' => 25, // AI uses per user per month
                 'is_active' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -24,6 +25,7 @@ class PlanSeeder extends Seeder
                 'description' => 'A monthly subscription plan.',
                 'price' => 9.99,
                 'interval' => 'monthly',
+                'ai_monthly_limit' => 200, // AI uses per user per month
                 'is_active' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -33,6 +35,7 @@ class PlanSeeder extends Seeder
                 'description' => 'A yearly subscription plan.',
                 'price' => 99.99,
                 'interval' => 'yearly',
+                'ai_monthly_limit' => 200, // AI uses per user per month
                 'is_active' => true,
                 'created_at' => now(),
                 'updated_at' => now(),

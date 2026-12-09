@@ -57,6 +57,7 @@
                                             <button type="button" class="list-group-item list-group-item-action template-option" data-mode="ai" data-template-id="" data-team-id="*">
                                                 <i class="bi bi-stars"></i> <strong>Generate with AI</strong>
                                                 <small class="text-muted d-block">Draft a full set of questions tailored to this team.</small>
+                                                <x-ai-uses-left class="text-muted d-block" />
                                             </button>
                                         @endif
                                         @foreach ($templates as $template)
