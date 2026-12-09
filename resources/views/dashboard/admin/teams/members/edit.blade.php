@@ -4,7 +4,7 @@
 @include('layouts.partials.navbar')
 <div class="container mt-4" style="max-width: 720px;">
 
-    @include('dashboard.admin.teams.members._alerts')
+    @include('dashboard.admin.partials._alerts')
 
     <a href="{{ route('admin.teams.show', $team) }}" class="text-decoration-none small">
         <i class="bi bi-arrow-left"></i> Back to {{ $team->name }}

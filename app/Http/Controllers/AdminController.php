@@ -58,7 +58,12 @@ class AdminController extends Controller
      */
     public function removeDemoData()
     {
-        $counts = (new DemoDataSeeder())->tearDown();
+        try {
+            $counts = (new DemoDataSeeder())->tearDown();
+        } catch (\RuntimeException $e) {
+            // Refused because a real team would be cascade-deleted; see tearDown().
+            return back()->with('error', $e->getMessage());
+        }
 
         if (array_sum($counts) === 0) {
             return back()->with('info', 'No demo data found to remove.');
