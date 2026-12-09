@@ -28,8 +28,23 @@ class Ai
 {
     /** Feature key => label shown in admin. Settings are ai_feature_<key>. */
     public const FEATURES = [
-        'questions' => 'Question drafting (single questions and full assessment drafts)',
+        'questions' => 'Question drafting',
     ];
+
+    /** Longer explanation shown under each feature switch in admin. */
+    public const FEATURE_HELP = [
+        'questions' => 'Single AI questions and full assessment drafts.',
+    ];
+
+    /** Dollar amount for small AI costs: "$0.00028", "$0.42", "$12.50". */
+    public static function money(float $usd): string
+    {
+        if ($usd == 0.0) {
+            return '$0';
+        }
+
+        return '$'.($usd < 0.01 ? rtrim(number_format($usd, 5), '0') : number_format($usd, 2));
+    }
 
     public function __construct(private ?Client $client = null) {}
 

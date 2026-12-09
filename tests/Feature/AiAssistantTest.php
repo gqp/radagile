@@ -174,4 +174,18 @@ class AiAssistantTest extends TestCase
         $this->actingAs($this->owner)->get(route('user.assessments.show', $assessment))
             ->assertOk()->assertSee('25 AI uses left this month');
     }
+
+    public function test_small_costs_are_shown_not_rounded_to_zero(): void
+    {
+        $this->assertSame('$0.00028', Ai::money(0.00028));
+        $this->assertSame('$0.42', Ai::money(0.4211));
+        $this->assertSame('$12.50', Ai::money(12.5));
+        $this->assertSame('$0', Ai::money(0));
+
+        $this->api->reply($this->question, in: 757, out: 409);
+        app(Ai::class)->generate($this->owner, 'questions', 'x');
+
+        $this->actingAs($this->admin)->get(route('admin.settings'))
+            ->assertOk()->assertSee('1 use')->assertDontSee('1 uses')->assertSee('$0.00028');
+    }
 }

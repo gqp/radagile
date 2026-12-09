@@ -34,6 +34,7 @@ class AdminController extends Controller
                 'features' => collect(Ai::FEATURES)->map(fn ($label, $key) => [
                     'key' => $key,
                     'label' => $label,
+                    'help' => Ai::FEATURE_HELP[$key] ?? null,
                     'on' => (bool) Setting::get('ai_feature_'.$key),
                 ])->values(),
                 'enabled' => (bool) Setting::get('ai_enabled'),
