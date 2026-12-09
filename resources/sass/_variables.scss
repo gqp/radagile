@@ -1,7 +1,62 @@
-// Body
-$body-bg: #f8fafc;
+// Brand theme for Bootstrap 5.3 (see public/imgs/brand and resources/css/landing.css).
+// Brand purple #5B2A86, lavender #C9A8EA, ink #141414, font Outfit.
+
+// Colours
+$primary:   #5B2A86;
+$secondary: #6B6378;
+$success:   #1D7A52;
+$info:      #C9A8EA;
+$warning:   #B7791F;
+$danger:    #B42318;
+$light:     #F7F3FB;
+$dark:      #141414;
+
+$body-bg:    #F7F3FB;
+$body-color: #141414;
+$secondary-color: #57505F;
+$border-color: #E6DDF0;
+$link-color: $primary;
+$link-decoration: none;
+$link-hover-decoration: underline;
+
+// Dark mode ([data-bs-theme="dark"] on <html>, set by layouts.partials.theme-init)
+$body-bg-dark:              #120D18;
+$body-color-dark:           #F4EFF9;
+$body-secondary-bg-dark:    #1A1322;
+$body-tertiary-bg-dark:     #1E1628;
+$body-secondary-color-dark: #BDB3C8;
+$border-color-dark:         #33283F;
+$link-color-dark:           #C9A8EA;
+$link-hover-color-dark:     #E2D0F5;
+$headings-color-dark:       #F4EFF9;
 
 // Typography
-$font-family-sans-serif: 'Nunito', sans-serif;
-$font-size-base: 0.9rem;
-$line-height-base: 1.6;
+$font-family-sans-serif: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$font-size-base: 0.975rem;
+$line-height-base: 1.55;
+$headings-font-weight: 600;
+$headings-letter-spacing: -0.01em;
+
+// Shape
+$border-radius:    .75rem;
+$border-radius-sm: .5rem;
+$border-radius-lg: 1.25rem;
+$btn-border-radius:    50rem;
+$btn-border-radius-sm: 50rem;
+$btn-border-radius-lg: 50rem;
+$btn-font-weight: 600;
+$btn-padding-x: 1.1rem;
+$input-border-radius: .75rem;
+$input-border-radius-sm: .5rem;
+$card-border-radius: 1.25rem;
+$card-border-color: var(--bs-border-color);
+$card-cap-bg: transparent;
+$badge-border-radius: 50rem;
+$badge-font-weight: 600;
+$modal-content-border-radius: 1.25rem;
+$dropdown-border-radius: .75rem;
+$alert-border-radius: 1rem;
+$focus-ring-color: rgba(201, 168, 234, .6);
+$input-btn-focus-color: rgba(201, 168, 234, .6);
+$form-check-input-checked-bg-color: $primary;
+$form-switch-checked-color: #fff;

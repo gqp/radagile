@@ -1,0 +1,153 @@
+// Brand styling for Bootstrap components used across the app, plus the two
+// AdminLTE widgets (small-box, callout) that pages still use.
+
+h1, h2, h3, .h1, .h2, .h3 { letter-spacing: -0.015em; }
+
+// Cards: white on the lavender canvas (dark: raised surface)
+.card {
+    --bs-card-bg: var(--app-card);
+    --bs-card-cap-bg: transparent;
+    box-shadow: var(--app-shadow);
+}
+.card-header { font-weight: 600; }
+.card-header.bg-primary, .card-header.bg-dark { border-top-left-radius: inherit; border-top-right-radius: inherit; }
+
+// Tables sit on the card colour
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(91, 42, 134, .035);
+    --bs-table-hover-bg: rgba(91, 42, 134, .06);
+}
+.table > thead th { font-weight: 600; }
+.table-light {
+    --bs-table-bg: var(--app-soft);
+    --bs-table-color: var(--bs-body-color);
+    --bs-table-border-color: var(--bs-border-color);
+}
+
+// Primary buttons: purple on light, lavender with ink text on dark
+.btn-primary {
+    --bs-btn-color: var(--app-accent-text);
+    --bs-btn-bg: var(--app-accent);
+    --bs-btn-border-color: var(--app-accent);
+    --bs-btn-hover-color: var(--app-accent-text);
+    --bs-btn-hover-bg: var(--brand-purple-deep);
+    --bs-btn-hover-border-color: var(--brand-purple-deep);
+    --bs-btn-active-color: var(--app-accent-text);
+    --bs-btn-active-bg: var(--brand-purple-deep);
+    --bs-btn-active-border-color: var(--brand-purple-deep);
+    --bs-btn-disabled-color: var(--app-accent-text);
+    --bs-btn-disabled-bg: var(--app-accent);
+    --bs-btn-disabled-border-color: var(--app-accent);
+}
+[data-bs-theme="dark"] .btn-primary {
+    --bs-btn-hover-bg: #DCC6F1;
+    --bs-btn-hover-border-color: #DCC6F1;
+    --bs-btn-active-bg: #DCC6F1;
+    --bs-btn-active-border-color: #DCC6F1;
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--app-accent);
+    --bs-btn-border-color: var(--app-accent);
+    --bs-btn-hover-color: var(--app-accent-text);
+    --bs-btn-hover-bg: var(--app-accent);
+    --bs-btn-hover-border-color: var(--app-accent);
+    --bs-btn-active-color: var(--app-accent-text);
+    --bs-btn-active-bg: var(--app-accent);
+    --bs-btn-active-border-color: var(--app-accent);
+}
+
+.btn-outline-warning {
+    --bs-btn-color: var(--bs-warning-text-emphasis);
+    --bs-btn-border-color: var(--bs-warning-text-emphasis);
+}
+
+.badge.bg-primary { background-color: var(--app-accent) !important; color: var(--app-accent-text); }
+
+// Pagination and nav pills in brand colours
+.pagination {
+    --bs-pagination-active-bg: var(--app-accent);
+    --bs-pagination-active-border-color: var(--app-accent);
+    --bs-pagination-active-color: var(--app-accent-text);
+    --bs-pagination-color: var(--app-accent);
+    --bs-pagination-border-radius: .75rem;
+}
+.nav-pills {
+    --bs-nav-pills-link-active-bg: var(--app-accent);
+    --bs-nav-pills-link-active-color: var(--app-accent-text);
+    --bs-nav-pills-border-radius: 50rem;
+}
+.nav-link { color: var(--app-accent); }
+
+.form-check-input:checked { background-color: var(--app-accent); border-color: var(--app-accent); }
+
+// ---- AdminLTE leftovers, restyled ----
+// small-box: stat tiles on the dashboard
+.small-box {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    box-shadow: var(--app-shadow);
+    color: #FFFFFF;
+
+    > .inner { padding: 1.1rem 1.25rem; position: relative; z-index: 1; }
+    h3 { font-size: 2.25rem; font-weight: 700; margin: 0 0 .25rem; white-space: nowrap; color: inherit; }
+    p { margin: 0; font-weight: 500; }
+    .icon {
+        position: absolute;
+        top: .75rem;
+        right: 1rem;
+        font-size: 3.25rem;
+        opacity: .22;
+        z-index: 0;
+    }
+    > .small-box-footer {
+        position: relative;
+        z-index: 1;
+        display: block;
+        padding: .4rem 0;
+        text-align: center;
+        font-weight: 500;
+        color: inherit;
+        background: rgba(0, 0, 0, .12);
+        text-decoration: none;
+
+        &:hover { background: rgba(0, 0, 0, .2); }
+    }
+}
+
+// Brand tile colours (stat tiles that aren't a status)
+.small-box--brand-1 { background: #5B2A86; }
+.small-box--brand-2 { background: #7F4BAE; }
+.small-box--brand-3 { background: #3E1A5E; }
+.small-box--brand-4 { background: #A97FD3; color: #1B0F29; }
+.small-box--muted { background: var(--app-soft); color: var(--app-soft-text); box-shadow: none; }
+.small-box.bg-warning { color: #1B0F29; }
+
+// callout: a left-accent note box
+.callout {
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    border-radius: 1rem;
+    background: var(--app-card);
+    border: 1px solid var(--bs-border-color);
+    border-left: 4px solid var(--bs-secondary-color);
+    box-shadow: var(--app-shadow);
+
+    &.callout-info    { border-left-color: var(--bs-info); }
+    &.callout-success { border-left-color: var(--bs-success); }
+    &.callout-warning { border-left-color: var(--bs-warning); }
+    &.callout-danger  { border-left-color: var(--bs-danger); }
+    &.callout-primary { border-left-color: var(--app-accent); }
+    p:last-child { margin-bottom: 0; }
+}
+
+// Choices.js (team member pickers) on the brand
+.choices__inner { border-radius: .75rem !important; background: var(--bs-body-bg) !important; border-color: var(--bs-border-color) !important; }
+.choices__list--multiple .choices__item { background: var(--brand-purple) !important; border-color: var(--brand-purple) !important; border-radius: 50rem !important; }
+.choices__list--dropdown, .choices__list[aria-expanded] { background: var(--app-card) !important; border-color: var(--bs-border-color) !important; color: var(--bs-body-color); }
+.choices__list--dropdown .choices__item--selectable.is-highlighted { background: var(--app-soft) !important; }
+
+// Page headings inside the app
+.app-content h1, .app-content .h1 { font-size: clamp(1.6rem, 2.4vw, 2.1rem); }

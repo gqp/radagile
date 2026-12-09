@@ -23,7 +23,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background-color: #ccc;
+            background-color: var(--bs-secondary-bg);
             transition: 0.4s;
             border-radius: 26px; /* Rounded slider */
         }
@@ -41,7 +41,7 @@
         }
         /* Change background to highlight when checked */
         input:checked + .slider {
-            background-color: #4caf50;
+            background-color: var(--app-accent);
         }
         /* Move the circle when checked */
         input:checked + .slider:before {
@@ -52,20 +52,19 @@
             display: inline-block;
             margin-top: 20px;
             padding: 8px 16px;
-            background-color: #007bff;
-            color: white;
+            background-color: var(--app-accent);
+            color: var(--app-accent-text);
             border: none;
-            border-radius: 5px;
+            border-radius: 50rem;
             cursor: pointer;
             font-size: 14px;
             transition: background-color 0.3s ease;
         }
         .btn-update:hover {
-            background-color: #0056b3;
+            background-color: var(--brand-purple-deep);
         }
     </style>
     <!-- Include Navbar -->
-    @include('layouts.admin.navbar')
     <div class="app-container">
         <div class="container mt-5">
             {{-- Page Header --}}

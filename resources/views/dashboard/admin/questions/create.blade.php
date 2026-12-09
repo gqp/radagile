@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-@include('layouts.partials.navbar')
 <div class="container py-4">
 
     <div class="d-flex justify-content-between align-items-center mb-4">

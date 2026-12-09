@@ -548,7 +548,7 @@
 
 @if ($maturity['assessment'])
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+@include('layouts.partials.chartjs')
 <script>
     (function () {
         const canvas = document.getElementById('teamMaturityRadar');
@@ -567,7 +567,7 @@
                     datasets: [{
                         label: 'Current Maturity',
                         data: scores,
-                        backgroundColor: 'rgba(13, 110, 253, 0.6)',
+                        backgroundColor: 'rgba(127, 75, 174, 0.6)',
                     }],
                 },
                 options: {
@@ -588,9 +588,9 @@
                 datasets: [{
                     label: 'Current Maturity',
                     data: scores,
-                    backgroundColor: 'rgba(13, 110, 253, 0.2)',
-                    borderColor: 'rgba(13, 110, 253, 1)',
-                    pointBackgroundColor: 'rgba(13, 110, 253, 1)',
+                    backgroundColor: 'rgba(127, 75, 174, 0.2)',
+                    borderColor: 'rgba(127, 75, 174, 1)',
+                    pointBackgroundColor: 'rgba(127, 75, 174, 1)',
                 }],
             },
             options: {
@@ -616,11 +616,11 @@
                 datasets: [{
                     label: 'Overall Maturity',
                     data: scores,
-                    borderColor: 'rgba(13, 110, 253, 1)',
-                    backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                    borderColor: 'rgba(127, 75, 174, 1)',
+                    backgroundColor: 'rgba(127, 75, 174, 0.1)',
                     fill: true,
                     tension: 0.3,
-                    pointBackgroundColor: 'rgba(13, 110, 253, 1)',
+                    pointBackgroundColor: 'rgba(127, 75, 174, 1)',
                 }],
             },
             options: {

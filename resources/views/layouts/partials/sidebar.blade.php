@@ -1,224 +1,96 @@
-<aside class="main-sidebar sidebar-dark-primary elevation-4">
-    <a href="{{ route('dashboard') }}" class="brand-link">
-        <span class="brand-text font-weight-light">
-            <img src="{{ asset('imgs/brand/radagile-horizontal-color-reversed.svg') }}" alt="radagile.com" class="img-fluid d-block mx-auto" style="max-width: 170px;">
-        </span>
-    </a>
-
-    <div class="sidebar">
-        <nav class="mt-2">
-            <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
-
-                {{-- Dashboard --}}
-                <li class="nav-item">
-                    <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                        <i class="nav-icon fas fa-tachometer-alt"></i>
-                        <p>Dashboard</p>
-                    </a>
-                </li>
-
-                {{-- My Teams --}}
-                <li class="nav-item">
-                    <a href="{{ route('user.teams.index') }}" class="nav-link {{ request()->routeIs('user.teams.index') || request()->routeIs('user.teams.show') || request()->routeIs('user.teams.edit') ? 'active' : '' }}">
-                        <i class="nav-icon fas fa-user-friends"></i>
-                        <p>My Teams</p>
-                    </a>
-                </li>
-
-                {{-- Browse Teams --}}
-                <li class="nav-item">
-                    <a href="{{ route('user.teams.browse') }}" class="nav-link {{ request()->routeIs('user.teams.browse') ? 'active' : '' }}">
-                        <i class="nav-icon fas fa-compass"></i>
-                        <p>Browse Teams</p>
-                    </a>
-                </li>
-
-                {{-- Assessments --}}
-                <li class="nav-item">
-                    <a href="{{ route('user.assessments.index') }}" class="nav-link {{ request()->routeIs('user.assessments.*') ? 'active' : '' }}">
-                        <i class="nav-icon fas fa-clipboard-list"></i>
-                        <p>Assessments</p>
-                    </a>
-                </li>
-
-                {{-- Profile --}}
-                <li class="nav-item">
-                    @if(Auth::user()->hasPermissionTo('access-admin-panel'))
-                        <a href="{{ route('admin.profile') }}" class="nav-link {{ request()->routeIs('admin.profile') ? 'active' : '' }}">
-                    @else
-                        <a href="{{ route('user.profile') }}" class="nav-link {{ request()->routeIs('user.profile') ? 'active' : '' }}">
-                    @endif
-                        <i class="nav-icon fas fa-user"></i>
-                        <p>Profile</p>
-                    </a>
-                </li>
-
-                {{-- Billing --}}
-                <li class="nav-item">
-                    <a href="{{ route('billing.index') }}" class="nav-link {{ request()->routeIs('billing.*') ? 'active' : '' }}">
-                        <i class="nav-icon fas fa-credit-card"></i>
-                        <p>Billing</p>
-                    </a>
-                </li>
-
-                @if(Auth::user()->hasPermissionTo('access-admin-panel'))
-                {{-- ── Admin Section ── --}}
-                <li class="nav-header" style="color: #c2c7d0; font-size: 0.7rem; letter-spacing: 0.05rem; padding: 10px 15px 4px;">ADMINISTRATION</li>
-
-                {{-- Users & Roles --}}
-                <li class="nav-item {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.roles.*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->routeIs('admin.users.*') || request()->routeIs('admin.roles.*') ? 'active' : '' }}">
-                        <i class="nav-icon fas fa-users-cog"></i>
-                        <p>Users & Roles <i class="right fas fa-angle-left"></i></p>
-                    </a>
-                    <ul class="nav nav-treeview" style="padding-left: 15px;">
-                        <li class="nav-item">
-                            <a href="{{ route('admin.users.index') }}" class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-                                <i class="fas fa-users nav-icon"></i>
-                                <p>All Users</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{ route('admin.roles.index') }}" class="nav-link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}">
-                                <i class="fas fa-shield-alt nav-icon"></i>
-                                <p>Roles</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-
-                {{-- Teams --}}
-                <li class="nav-item {{ request()->routeIs('admin.teams.*') || request()->routeIs('admin.team-frameworks.*') || request()->routeIs('admin.team-domains.*') || request()->routeIs('admin.team-member-roles.*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->routeIs('admin.teams.*') || request()->routeIs('admin.team-frameworks.*') || request()->routeIs('admin.team-domains.*') || request()->routeIs('admin.team-member-roles.*') ? 'active' : '' }}">
-                        <i class="nav-icon fas fa-layer-group"></i>
-                        <p>Teams <i class="right fas fa-angle-left"></i></p>
-                    </a>
-                    <ul class="nav nav-treeview" style="padding-left: 15px;">
-                        <li class="nav-item">
-                            <a href="{{ route('admin.teams.index') }}" class="nav-link {{ request()->routeIs('admin.teams.index') || request()->routeIs('admin.teams.show') || request()->routeIs('admin.teams.create') || request()->routeIs('admin.teams.edit') ? 'active' : '' }}">
-                                <i class="fas fa-users nav-icon"></i>
-                                <p>All Teams</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{ route('admin.team-frameworks.index') }}" class="nav-link {{ request()->routeIs('admin.team-frameworks.*') ? 'active' : '' }}">
-                                <i class="fas fa-cogs nav-icon"></i>
-                                <p>Frameworks</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{ route('admin.team-domains.index') }}" class="nav-link {{ request()->routeIs('admin.team-domains.*') ? 'active' : '' }}">
-                                <i class="fas fa-network-wired nav-icon"></i>
-                                <p>Domains</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{ route('admin.team-member-roles.index') }}" class="nav-link {{ request()->routeIs('admin.team-member-roles.*') ? 'active' : '' }}">
-                                <i class="fas fa-user-tag nav-icon"></i>
-                                <p>Member Roles</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-
-                {{-- Assessment Library --}}
-                <li class="nav-item {{ request()->routeIs('admin.assessment-templates.*') || request()->routeIs('admin.questions.*') || request()->routeIs('admin.question-categories.*') || request()->routeIs('admin.tags.*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->routeIs('admin.assessment-templates.*') || request()->routeIs('admin.questions.*') || request()->routeIs('admin.question-categories.*') || request()->routeIs('admin.tags.*') ? 'active' : '' }}">
-                        <i class="nav-icon fas fa-book"></i>
-                        <p>Assessment Library <i class="right fas fa-angle-left"></i></p>
-                    </a>
-                    <ul class="nav nav-treeview" style="padding-left: 15px;">
-                        <li class="nav-item">
-                            <a href="{{ route('admin.assessment-templates.index') }}" class="nav-link {{ request()->routeIs('admin.assessment-templates.*') ? 'active' : '' }}">
-                                <i class="fas fa-clipboard-list nav-icon"></i>
-                                <p>Templates</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{ route('admin.questions.index') }}" class="nav-link {{ request()->routeIs('admin.questions.*') ? 'active' : '' }}">
-                                <i class="fas fa-question nav-icon"></i>
-                                <p>Questions</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{ route('admin.question-categories.index') }}" class="nav-link {{ request()->routeIs('admin.question-categories.*') ? 'active' : '' }}">
-                                <i class="fas fa-list-alt nav-icon"></i>
-                                <p>Categories</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{ route('admin.tags.index') }}" class="nav-link {{ request()->routeIs('admin.tags.*') ? 'active' : '' }}">
-                                <i class="fas fa-tags nav-icon"></i>
-                                <p>Tags</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-
-                {{-- Plans & Subscriptions --}}
-                <li class="nav-item {{ request()->routeIs('admin.plans.*') || request()->routeIs('admin.subscriptions.*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->routeIs('admin.plans.*') || request()->routeIs('admin.subscriptions.*') ? 'active' : '' }}">
-                        <i class="nav-icon fas fa-file-invoice-dollar"></i>
-                        <p>Plans & Subscriptions <i class="right fas fa-angle-left"></i></p>
-                    </a>
-                    <ul class="nav nav-treeview" style="padding-left: 15px;">
-                        <li class="nav-item">
-                            <a href="{{ route('admin.plans.index') }}" class="nav-link {{ request()->routeIs('admin.plans.*') ? 'active' : '' }}">
-                                <i class="fas fa-file-lines nav-icon"></i>
-                                <p>Plans</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{ route('admin.subscriptions.index') }}" class="nav-link {{ request()->routeIs('admin.subscriptions.*') ? 'active' : '' }}">
-                                <i class="fas fa-handshake nav-icon"></i>
-                                <p>Subscriptions</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-
-                {{-- Signups & Invites --}}
-                <li class="nav-item {{ request()->routeIs('admin.notify-me') || request()->routeIs('admin.invites.*') ? 'menu-open' : '' }}">
-                    <a href="#" class="nav-link {{ request()->routeIs('admin.notify-me') || request()->routeIs('admin.invites.*') ? 'active' : '' }}">
-                        <i class="nav-icon fas fa-user-plus"></i>
-                        <p>Signups & Invites <i class="right fas fa-angle-left"></i></p>
-                    </a>
-                    <ul class="nav nav-treeview" style="padding-left: 15px;">
-                        <li class="nav-item">
-                            <a href="{{ route('admin.notify-me') }}" class="nav-link {{ request()->routeIs('admin.notify-me') ? 'active' : '' }}">
-                                <i class="fas fa-message nav-icon"></i>
-                                <p>Notify-me</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="{{ route('admin.invites.index') }}" class="nav-link {{ request()->routeIs('admin.invites.*') ? 'active' : '' }}">
-                                <i class="fas fa-envelope-open-text nav-icon"></i>
-                                <p>Invites</p>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-
-                <li class="nav-item">
-                    <a href="{{ route('admin.settings') }}" class="nav-link {{ request()->routeIs('admin.settings') ? 'active' : '' }}">
-                        <i class="nav-icon fas fa-cog"></i>
-                        <p>Settings</p>
-                    </a>
-                </li>
-                @endif
-
-                {{-- Logout --}}
-                <li class="nav-item">
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="btn btn-link nav-link text-left" style="color: #c2c7d0;">
-                            <i class="nav-icon fas fa-sign-out-alt"></i>
-                            <p>Logout</p>
-                        </button>
-                    </form>
-                </li>
-
-            </ul>
-        </nav>
+{{-- App sidebar: purple, static at lg+, an offcanvas below (opened from the top bar). --}}
+<aside class="app-sidebar offcanvas-lg offcanvas-start" id="appSidebar" tabindex="-1" aria-label="Main navigation">
+    <div class="app-sidebar__brand">
+        <a href="{{ route('dashboard') }}" aria-label="radagile.com dashboard">
+            <img src="{{ asset('imgs/brand/radagile-horizontal-color-reversed.svg') }}" alt="radagile.com">
+        </a>
+        <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Close navigation menu"></button>
     </div>
+
+    <nav>
+        <ul class="app-nav">
+            <li><a href="{{ route('dashboard') }}" class="app-nav__link {{ request()->routeIs('dashboard') ? 'active' : '' }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif><i class="bi bi-speedometer2" aria-hidden="true"></i>Dashboard</a></li>
+            <li><a href="{{ route('user.teams.index') }}" class="app-nav__link {{ request()->routeIs('user.teams.index') || request()->routeIs('user.teams.show') || request()->routeIs('user.teams.edit') ? 'active' : '' }}" @if(request()->routeIs('user.teams.index') || request()->routeIs('user.teams.show') || request()->routeIs('user.teams.edit')) aria-current="page" @endif><i class="bi bi-people" aria-hidden="true"></i>My Teams</a></li>
+            <li><a href="{{ route('user.teams.browse') }}" class="app-nav__link {{ request()->routeIs('user.teams.browse') ? 'active' : '' }}" @if(request()->routeIs('user.teams.browse')) aria-current="page" @endif><i class="bi bi-compass" aria-hidden="true"></i>Browse Teams</a></li>
+            <li><a href="{{ route('user.assessments.index') }}" class="app-nav__link {{ request()->routeIs('user.assessments.*') ? 'active' : '' }}" @if(request()->routeIs('user.assessments.*')) aria-current="page" @endif><i class="bi bi-clipboard-data" aria-hidden="true"></i>Assessments</a></li>
+            @if (Auth::user()->hasPermissionTo('access-admin-panel'))
+                <li><a href="{{ route('admin.profile') }}" class="app-nav__link {{ request()->routeIs('admin.profile') ? 'active' : '' }}"><i class="bi bi-person-circle" aria-hidden="true"></i>Profile</a></li>
+            @else
+                <li><a href="{{ route('user.profile') }}" class="app-nav__link {{ request()->routeIs('user.profile') ? 'active' : '' }}"><i class="bi bi-person-circle" aria-hidden="true"></i>Profile</a></li>
+            @endif
+            <li><a href="{{ route('billing.index') }}" class="app-nav__link {{ request()->routeIs('billing.*') ? 'active' : '' }}" @if(request()->routeIs('billing.*')) aria-current="page" @endif><i class="bi bi-credit-card" aria-hidden="true"></i>Billing</a></li>
+
+            @if (Auth::user()->hasPermissionTo('access-admin-panel'))
+                <li class="app-nav__header">Administration</li>
+
+                @php($open = request()->routeIs('admin.users.*') || request()->routeIs('admin.roles.*'))
+                <li>
+                    <button type="button" class="app-nav__link {{ $open ? 'active-group' : '' }}" data-bs-toggle="collapse" data-bs-target="#nav-users" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="nav-users">
+                        <i class="bi bi-people" aria-hidden="true"></i>Users & Roles<i class="bi bi-chevron-right app-nav__caret" aria-hidden="true"></i>
+                    </button>
+                    <ul class="app-nav__sub collapse {{ $open ? 'show' : '' }}" id="nav-users">
+                        <li><a href="{{ route('admin.users.index') }}" class="app-nav__link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif><i class="bi bi-person-lines-fill" aria-hidden="true"></i>All Users</a></li>
+                        <li><a href="{{ route('admin.roles.index') }}" class="app-nav__link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}" @if(request()->routeIs('admin.roles.*')) aria-current="page" @endif><i class="bi bi-shield-check" aria-hidden="true"></i>Roles</a></li>
+                    </ul>
+                </li>
+
+                @php($open = request()->routeIs('admin.teams.*') || request()->routeIs('admin.team-frameworks.*') || request()->routeIs('admin.team-domains.*') || request()->routeIs('admin.team-member-roles.*'))
+                <li>
+                    <button type="button" class="app-nav__link {{ $open ? 'active-group' : '' }}" data-bs-toggle="collapse" data-bs-target="#nav-teams" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="nav-teams">
+                        <i class="bi bi-diagram-3" aria-hidden="true"></i>Teams<i class="bi bi-chevron-right app-nav__caret" aria-hidden="true"></i>
+                    </button>
+                    <ul class="app-nav__sub collapse {{ $open ? 'show' : '' }}" id="nav-teams">
+                        <li><a href="{{ route('admin.teams.index') }}" class="app-nav__link {{ request()->routeIs('admin.teams.index') || request()->routeIs('admin.teams.show') || request()->routeIs('admin.teams.create') || request()->routeIs('admin.teams.edit') ? 'active' : '' }}" @if(request()->routeIs('admin.teams.index') || request()->routeIs('admin.teams.show') || request()->routeIs('admin.teams.create') || request()->routeIs('admin.teams.edit')) aria-current="page" @endif><i class="bi bi-people-fill" aria-hidden="true"></i>All Teams</a></li>
+                        <li><a href="{{ route('admin.team-frameworks.index') }}" class="app-nav__link {{ request()->routeIs('admin.team-frameworks.*') ? 'active' : '' }}" @if(request()->routeIs('admin.team-frameworks.*')) aria-current="page" @endif><i class="bi bi-gear" aria-hidden="true"></i>Frameworks</a></li>
+                        <li><a href="{{ route('admin.team-domains.index') }}" class="app-nav__link {{ request()->routeIs('admin.team-domains.*') ? 'active' : '' }}" @if(request()->routeIs('admin.team-domains.*')) aria-current="page" @endif><i class="bi bi-diagram-2" aria-hidden="true"></i>Domains</a></li>
+                        <li><a href="{{ route('admin.team-member-roles.index') }}" class="app-nav__link {{ request()->routeIs('admin.team-member-roles.*') ? 'active' : '' }}" @if(request()->routeIs('admin.team-member-roles.*')) aria-current="page" @endif><i class="bi bi-person-badge" aria-hidden="true"></i>Member Roles</a></li>
+                    </ul>
+                </li>
+
+                @php($open = request()->routeIs('admin.assessment-templates.*') || request()->routeIs('admin.questions.*') || request()->routeIs('admin.question-categories.*') || request()->routeIs('admin.tags.*'))
+                <li>
+                    <button type="button" class="app-nav__link {{ $open ? 'active-group' : '' }}" data-bs-toggle="collapse" data-bs-target="#nav-library" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="nav-library">
+                        <i class="bi bi-journal-text" aria-hidden="true"></i>Assessment Library<i class="bi bi-chevron-right app-nav__caret" aria-hidden="true"></i>
+                    </button>
+                    <ul class="app-nav__sub collapse {{ $open ? 'show' : '' }}" id="nav-library">
+                        <li><a href="{{ route('admin.assessment-templates.index') }}" class="app-nav__link {{ request()->routeIs('admin.assessment-templates.*') ? 'active' : '' }}" @if(request()->routeIs('admin.assessment-templates.*')) aria-current="page" @endif><i class="bi bi-clipboard-check" aria-hidden="true"></i>Templates</a></li>
+                        <li><a href="{{ route('admin.questions.index') }}" class="app-nav__link {{ request()->routeIs('admin.questions.*') ? 'active' : '' }}" @if(request()->routeIs('admin.questions.*')) aria-current="page" @endif><i class="bi bi-question-circle" aria-hidden="true"></i>Questions</a></li>
+                        <li><a href="{{ route('admin.question-categories.index') }}" class="app-nav__link {{ request()->routeIs('admin.question-categories.*') ? 'active' : '' }}" @if(request()->routeIs('admin.question-categories.*')) aria-current="page" @endif><i class="bi bi-list-ul" aria-hidden="true"></i>Categories</a></li>
+                        <li><a href="{{ route('admin.tags.index') }}" class="app-nav__link {{ request()->routeIs('admin.tags.*') ? 'active' : '' }}" @if(request()->routeIs('admin.tags.*')) aria-current="page" @endif><i class="bi bi-tags" aria-hidden="true"></i>Tags</a></li>
+                    </ul>
+                </li>
+
+                @php($open = request()->routeIs('admin.plans.*') || request()->routeIs('admin.subscriptions.*'))
+                <li>
+                    <button type="button" class="app-nav__link {{ $open ? 'active-group' : '' }}" data-bs-toggle="collapse" data-bs-target="#nav-plans" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="nav-plans">
+                        <i class="bi bi-receipt" aria-hidden="true"></i>Plans & Subscriptions<i class="bi bi-chevron-right app-nav__caret" aria-hidden="true"></i>
+                    </button>
+                    <ul class="app-nav__sub collapse {{ $open ? 'show' : '' }}" id="nav-plans">
+                        <li><a href="{{ route('admin.plans.index') }}" class="app-nav__link {{ request()->routeIs('admin.plans.*') ? 'active' : '' }}" @if(request()->routeIs('admin.plans.*')) aria-current="page" @endif><i class="bi bi-file-earmark-text" aria-hidden="true"></i>Plans</a></li>
+                        <li><a href="{{ route('admin.subscriptions.index') }}" class="app-nav__link {{ request()->routeIs('admin.subscriptions.*') ? 'active' : '' }}" @if(request()->routeIs('admin.subscriptions.*')) aria-current="page" @endif><i class="bi bi-arrow-repeat" aria-hidden="true"></i>Subscriptions</a></li>
+                    </ul>
+                </li>
+
+                @php($open = request()->routeIs('admin.notify-me') || request()->routeIs('admin.invites.*'))
+                <li>
+                    <button type="button" class="app-nav__link {{ $open ? 'active-group' : '' }}" data-bs-toggle="collapse" data-bs-target="#nav-signups" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="nav-signups">
+                        <i class="bi bi-person-plus" aria-hidden="true"></i>Signups & Invites<i class="bi bi-chevron-right app-nav__caret" aria-hidden="true"></i>
+                    </button>
+                    <ul class="app-nav__sub collapse {{ $open ? 'show' : '' }}" id="nav-signups">
+                        <li><a href="{{ route('admin.notify-me') }}" class="app-nav__link {{ request()->routeIs('admin.notify-me') ? 'active' : '' }}" @if(request()->routeIs('admin.notify-me')) aria-current="page" @endif><i class="bi bi-chat-dots" aria-hidden="true"></i>Notify-me</a></li>
+                        <li><a href="{{ route('admin.invites.index') }}" class="app-nav__link {{ request()->routeIs('admin.invites.*') ? 'active' : '' }}" @if(request()->routeIs('admin.invites.*')) aria-current="page" @endif><i class="bi bi-envelope-open" aria-hidden="true"></i>Invites</a></li>
+                    </ul>
+                </li>
+
+                <li><a href="{{ route('admin.settings') }}" class="app-nav__link {{ request()->routeIs('admin.settings') ? 'active' : '' }}" @if(request()->routeIs('admin.settings')) aria-current="page" @endif><i class="bi bi-sliders" aria-hidden="true"></i>Settings</a></li>
+            @endif
+
+            <li class="mt-3">
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="app-nav__link"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Log out</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
 </aside>

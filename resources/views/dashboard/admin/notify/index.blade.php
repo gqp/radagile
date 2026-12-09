@@ -2,7 +2,6 @@
 
 @section('content')
     <!-- Include Navbar -->
-    @include('layouts.admin.navbar')
     <div class="app-container">
         <div class="container mt-5">
             <div class="row justify-content-center">
@@ -48,30 +47,6 @@
     </div>
 @endsection
 
-@push('styles')
-    <!-- Custom Table Styles -->
-    <style>
-        .table-hover tbody tr:hover {
-            background-color: #f8f9fa;
-        }
-
-        .btn-primary {
-            background-color: #663399;
-            border-color: #663399;
-        }
-
-        .btn-primary:hover {
-            background-color: #552b81;
-            border-color: #552b81;
-        }
-
-        .btn-outline-light:hover {
-            color: #fff;
-            background-color: #552b81;
-            border-color: #552b81;
-        }
-    </style>
-@endpush
 
 @push('scripts')
 <script>

@@ -7,8 +7,8 @@
     {
     "label": "Team Assessment",
     "data": [1, 3, 4],
-    "backgroundColor": "rgba(54, 162, 235, 0.2)",
-    "borderColor": "rgba(54, 162, 235, 1)"
+    "backgroundColor": "rgba(127, 75, 174, 0.2)",
+    "borderColor": "rgba(127, 75, 174, 1)"
     }
     ]
     }

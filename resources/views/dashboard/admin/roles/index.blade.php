@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-@include('layouts.partials.navbar')
 <div class="container py-4">
 
     @foreach (['success', 'error'] as $type)

@@ -1,175 +1,43 @@
 @extends('layouts.home')
 
+@section('title', 'Log in — Radagile')
+
 @section('content')
-    <style>
-        /* General Styles for Full-Width Layout */
-        body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-        }
+    <x-auth-card title="Welcome back" subtitle="Log in to see how your teams are growing.">
+        <form method="POST" action="{{ route('login') }}" class="auth-form">
+            @csrf
 
-        .full-width-container {
-            width: 100%;
-            margin: 0;
-            padding: 0;
-        }
+            <div class="mb-3">
+                <label for="email" class="form-label">{{ __('Email Address') }}</label>
+                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
+                @error('email')
+                    <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
+                @enderror
+            </div>
 
-        /* Hero Block Styles */
-        .hero-section {
-            position: relative;
-            width: 100%;
-            height: 30vh; /* Adjust height as needed */
-            background: url('{{ asset('imgs/login.jpeg') }}') no-repeat center center/cover;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            color: #fff;
-        }
-
-        .hero-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5); /* Overlay for better text visibility */
-            z-index: 1;
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 2; /* Ensure it sits above the overlay */
-        }
-
-        .hero-content h1 {
-            font-size: 3.5rem;
-            font-weight: bold;
-            margin-bottom: 1rem;
-        }
-
-        .hero-content p {
-            font-size: 1.25rem;
-        }
-
-        /* Content Section Styles */
-        .content-section-container {
-            width: 100%;
-            padding: 2rem 10%; /* Wide spacing around the content; adjust as needed */
-            background-color: #f8f9fa;
-        }
-
-        .content-section {
-            margin-bottom: 2rem;
-        }
-
-        .about-heading {
-            font-size: 2.5rem;
-            margin-bottom: 1.5rem;
-            text-align: center;
-            font-weight: bold;
-        }
-
-        .content-title {
-            font-size: 1.5rem;
-            font-weight: bold;
-            margin-bottom: 0.75rem;
-        }
-
-        .content-section p {
-            font-size: 1rem;
-            line-height: 1.6;
-        }
-
-        .content-section ul {
-            margin-top: 1rem;
-            padding-left: 1.5rem;
-            list-style-type: none;
-        }
-
-        .content-section ul li {
-            font-size: 1rem;
-            margin-bottom: 0.75rem;
-            position: relative;
-        }
-
-        .content-section ul li::before {
-            content: '✅';
-            position: absolute;
-            left: -1.5rem;
-            color: #28a745;
-        }
-    </style>
-
-    <!-- Hero Section -->
-    <section class="hero-section full-width-container">
-        <div class="hero-overlay"></div>
-        <div class="hero-content">
-            <h1>Login</h1>
-        </div>
-    </section>
-
-    <!-- Full-Width Content -->
-    <div class="content-section-container">
-        <div class="content-section">
-            <form method="POST" action="{{ route('login') }}">
-                @csrf
-
-                <div class="row mb-3">
-                    <label for="email" class="col-md-4 col-form-label text-md-end">{{ __('Email Address') }}</label>
-
-                    <div class="col-md-6">
-                        <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
-
-                        @error('email')
-                        <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                        @enderror
-                    </div>
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-baseline">
+                    <label for="password" class="form-label">{{ __('Password') }}</label>
+                    @if (Route::has('password.request'))
+                        <a class="small" href="{{ route('password.request') }}">{{ __('Forgot your password?') }}</a>
+                    @endif
                 </div>
+                <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password">
+                @error('password')
+                    <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
+                @enderror
+            </div>
 
-                <div class="row mb-3">
-                    <label for="password" class="col-md-4 col-form-label text-md-end">{{ __('Password') }}</label>
+            <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
+                <label class="form-check-label" for="remember">{{ __('Remember me') }}</label>
+            </div>
 
-                    <div class="col-md-6">
-                        <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password">
+            <button type="submit" class="btn btn-primary btn-lg w-100">{{ __('Log in') }}</button>
+        </form>
 
-                        @error('password')
-                        <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                        @enderror
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-6 offset-md-4">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-
-                            <label class="form-check-label" for="remember">
-                                {{ __('Remember Me') }}
-                            </label>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row mb-0">
-                    <div class="col-md-8 offset-md-4">
-                        <button type="submit" class="btn btn-primary">
-                            {{ __('Login') }}
-                        </button>
-
-                        @if (Route::has('password.request'))
-                            <a class="btn btn-link" href="{{ route('password.request') }}">
-                                {{ __('Forgot Your Password?') }}
-                            </a>
-                        @endif
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
+        <x-slot:footer>
+            New to Radagile? <a href="{{ route('register') }}">Create a free account</a>
+        </x-slot:footer>
+    </x-auth-card>
 @endsection

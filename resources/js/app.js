@@ -1,4 +1,6 @@
 import './bootstrap';
+import 'bootstrap-icons/font/bootstrap-icons.css';
+import './theme';
 
 /**
  * Wires a search <input> to live-update a results container via AJAX,

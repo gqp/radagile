@@ -1,7 +1,6 @@
 @extends('layouts.app')
 
 @section('content')
-@include('layouts.partials.navbar')
 <div class="container py-4">
 
     {{-- Flash messages --}}
@@ -85,7 +84,7 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+@include('layouts.partials.chartjs')
 <script>
     function setAssessmentsView(mode) {
         document.querySelectorAll('.assessments-view-table').forEach(el => el.classList.toggle('d-none', mode !== 'table'));
@@ -114,7 +113,7 @@
                         datasets: [{
                             label: 'Current Maturity',
                             data: scores,
-                            backgroundColor: 'rgba(13, 110, 253, 0.6)',
+                            backgroundColor: 'rgba(127, 75, 174, 0.6)',
                         }],
                     },
                     options: {
@@ -137,9 +136,9 @@
                     datasets: [{
                         label: 'Current Maturity',
                         data: scores,
-                        backgroundColor: 'rgba(13, 110, 253, 0.2)',
-                        borderColor: 'rgba(13, 110, 253, 1)',
-                        pointBackgroundColor: 'rgba(13, 110, 253, 1)',
+                        backgroundColor: 'rgba(127, 75, 174, 0.2)',
+                        borderColor: 'rgba(127, 75, 174, 1)',
+                        pointBackgroundColor: 'rgba(127, 75, 174, 1)',
                     }],
                 },
                 options: {

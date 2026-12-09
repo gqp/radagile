@@ -129,7 +129,7 @@
 @endsection
 
 @push('scripts')
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+@include('layouts.partials.chartjs')
 <script>
     const labels = @json($categories);
     const memberData = @json($memberData);
@@ -146,10 +146,10 @@
         {
             label: 'Team Average',
             data: memberData,
-            backgroundColor: 'rgba(13,110,253,0.15)',
-            borderColor: 'rgba(13,110,253,1)',
+            backgroundColor: 'rgba(127, 75, 174,0.15)',
+            borderColor: 'rgba(127, 75, 174,1)',
             borderWidth: 2,
-            pointBackgroundColor: 'rgba(13,110,253,1)',
+            pointBackgroundColor: 'rgba(127, 75, 174,1)',
         },
     ];
 

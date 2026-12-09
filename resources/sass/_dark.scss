@@ -1,0 +1,83 @@
+// Dark mode fixes for utilities that Bootstrap keeps light on purpose but
+// that views use as "surface" colours (bg-white / bg-light cards, text-dark
+// labels). Remapping them here keeps ~40 views working in both modes.
+
+[data-bs-theme="dark"] {
+    .bg-white,
+    .bg-light,
+    .bg-body {
+        background-color: var(--app-card) !important;
+        color: var(--bs-body-color);
+    }
+
+    .text-dark,
+    .link-dark {
+        color: var(--bs-body-color) !important;
+    }
+
+    // ...except on light/amber fills, where dark text is what makes it readable
+    .bg-warning.text-dark,
+    .bg-info.text-dark { color: #1B0F29 !important; }
+
+    // Light chips/badges become soft lavender chips
+    .badge.bg-light { background-color: var(--app-soft) !important; color: var(--app-soft-text) !important; }
+
+    .text-black-50 { color: var(--bs-secondary-color) !important; }
+
+    .border-light { border-color: var(--bs-border-color) !important; }
+
+    .btn-light {
+        --bs-btn-bg: var(--app-soft);
+        --bs-btn-border-color: var(--app-soft);
+        --bs-btn-color: var(--bs-body-color);
+        --bs-btn-hover-bg: #3E2C52;
+        --bs-btn-hover-border-color: #3E2C52;
+        --bs-btn-hover-color: var(--bs-body-color);
+    }
+
+    .btn-outline-dark {
+        --bs-btn-color: var(--bs-body-color);
+        --bs-btn-border-color: var(--bs-border-color);
+        --bs-btn-hover-bg: var(--app-soft);
+        --bs-btn-hover-color: var(--bs-body-color);
+        --bs-btn-hover-border-color: var(--bs-border-color);
+    }
+
+    .btn-outline-secondary {
+        --bs-btn-color: var(--bs-secondary-color);
+        --bs-btn-border-color: var(--bs-border-color);
+        --bs-btn-hover-bg: var(--app-soft);
+        --bs-btn-hover-color: var(--bs-body-color);
+        --bs-btn-hover-border-color: var(--bs-border-color);
+    }
+
+
+    // Outline buttons: use the lighter "emphasis" tint for text and border
+    @each $name in danger, success, warning, info {
+        .btn-outline-#{$name} {
+            --bs-btn-color: var(--bs-#{$name}-text-emphasis);
+            --bs-btn-border-color: var(--bs-#{$name}-text-emphasis);
+        }
+    }
+
+    .text-primary { color: var(--brand-lavender) !important; }
+    // Bootstrap's text-* utilities use the base colour, too dark on the dark canvas
+    .text-secondary { color: var(--bs-secondary-color) !important; }
+    .text-danger  { color: var(--bs-danger-text-emphasis) !important; }
+    .text-success { color: var(--bs-success-text-emphasis) !important; }
+    .text-warning { color: var(--bs-warning-text-emphasis) !important; }
+    .text-info    { color: var(--bs-info-text-emphasis) !important; }
+    .link-primary { color: var(--brand-lavender) !important; }
+    .link-secondary { color: var(--bs-secondary-color) !important; }
+    .border-primary { border-color: var(--brand-lavender) !important; }
+
+    // Solid brand-purple surfaces stay purple; lift them slightly so they
+    // don't sink into the dark canvas.
+    .bg-primary { background-color: #6A3699 !important; }
+    .badge.bg-primary { background-color: var(--brand-lavender) !important; color: #1B0F29 !important; }
+
+    .list-group { --bs-list-group-bg: var(--app-card); }
+    .modal { --bs-modal-bg: var(--app-card); }
+    .dropdown-menu { --bs-dropdown-bg: var(--app-card); }
+    .form-control, .form-select { background-color: var(--app-canvas); }
+}

@@ -1,0 +1,36 @@
+// Brand tokens shared by the app shell and components, per colour mode.
+:root,
+[data-bs-theme="light"] {
+    --brand-purple: #5B2A86;
+    --brand-purple-deep: #3E1A5E;
+    --brand-lavender: #C9A8EA;
+    --brand-ink: #141414;
+
+    --app-canvas: #F7F3FB;      // page background behind cards
+    --app-card: #FFFFFF;
+    --app-soft: #EFE6F8;        // chips, table headers, hovers
+    --app-soft-text: #5B2A86;
+    --app-sidebar: #5B2A86;
+    --app-sidebar-active: rgba(255, 255, 255, .16);
+    --app-topbar: #FFFFFF;
+    --app-accent: #5B2A86;      // purple on light, lavender on dark
+    --app-accent-text: #FFFFFF;
+    --app-shadow: 0 10px 30px rgba(91, 42, 134, .08);
+}
+
+[data-bs-theme="dark"] {
+    --app-canvas: #120D18;
+    --app-card: #1E1628;
+    --app-soft: #2C2039;
+    --app-soft-text: #D9C2F0;
+    --app-sidebar: #3A1A57;
+    --app-sidebar-active: rgba(255, 255, 255, .12);
+    --app-topbar: #1A1322;
+    --app-accent: #C9A8EA;
+    --app-accent-text: #1B0F29;
+    --app-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+
+body {
+    transition: background-color .2s, color .2s;
+}

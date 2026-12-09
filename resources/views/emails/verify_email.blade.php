@@ -3,7 +3,7 @@
 @section('title', 'Verify Your Email Address')
 
 @section('content')
-    <h1 style="margin:0 0 16px; font-size:22px; font-weight:700; color:#2d2438;">
+    <h1 style="margin:0 0 16px; font-size:22px; font-weight:700; color:#141414;">
         Verify your email address 🌱
     </h1>
 
@@ -13,7 +13,7 @@
 
     <x-email.button :url="$verificationUrl">Verify Email Address</x-email.button>
 
-    <p style="margin:0; font-size:13px; color:#948b9e;">
+    <p style="margin:0; font-size:13px; color:#6B6378;">
         Didn't create a Radagile account? No action needed — you can safely ignore this email.
     </p>
 @endsection

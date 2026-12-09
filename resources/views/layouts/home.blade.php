@@ -1,48 +1,30 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Radagile.com - A New Era of Team Growth') }}</title>
+    <title>@yield('title', 'Radagile — A New Era of Team Growth')</title>
 
     @include('layouts.partials.favicons')
-
-    <!-- Fonts -->
-    <link rel="dns-prefetch" href="//fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
-
-    <style>
-        body {
-            background-color: #f8f9fa;
-            text-align: center;
-        }
-
-        .coming-soon {
-            margin-top: 10%;
-            font-size: 2.5rem;
-            font-weight: bold;
-            color: #343a40;
-        }
-
-        .nav-link {
-            color: #343a40 !important;
-        }
-    </style>
-
-    <!-- Scripts -->
-    @vite(['resources/sass/app.scss', 'resources/js/app.js'])
+    @include('layouts.partials.theme-init')
+    @include('layouts.partials.fonts')
+    @vite(['resources/sass/app.scss', 'resources/css/landing.css', 'resources/js/app.js', 'resources/js/site-nav.js'])
+    @stack('styles')
 </head>
-<body>
-<div id="app">
-    {{-- Include Navigation --}}
-    @include('layouts.home.navigation')
-    <main class="py-4">
-        @yield('content')
-    </main>
-</div>
+<body class="site-body">
+<a class="l-skip" href="#main">Skip to content</a>
+
+@include('site.nav')
+
+<main id="main" class="site-main">
+    @yield('content')
+</main>
+
+@include('site.footer')
+
+@yield('scripts')
+@stack('scripts')
 </body>
 </html>
