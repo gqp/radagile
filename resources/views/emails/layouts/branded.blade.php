@@ -20,7 +20,7 @@
                 {{-- Header / logo --}}
                 <tr>
                     <td align="center" style="padding:32px 32px 16px;">
-                        <img src="{{ asset('imgs/logo-purple.png') }}" alt="Radagile.com" width="200" style="display:block; max-width:200px; height:auto;">
+                        <img src="{{ asset('imgs/brand/radagile-horizontal-color@2x.png') }}" alt="radagile.com" width="220" style="display:block; max-width:220px; height:auto;">
                     </td>
                 </tr>
 

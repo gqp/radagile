@@ -4,7 +4,7 @@ Agile maturity assessment platform: teams take assessments, admins manage the qu
 
 ## Name
 
-The product is **Radagile** (radagile.com). It was renamed from **Radigile** (radigile.com); always use the new spelling in code, copy, DB names and config. The code/copy rebrand is done. Production now serves https://radagile.com; every radigile.com URL 301-redirects to it. Still pending: new logo artwork (`public/imgs/logo-*.png` still say "Radigile.com" and `favicon.ico` was left as-is — replace in place, no code changes) and moving email from `email@radigile.com` (Mailgun domain `radigile.com`) to radagile.com. The GitHub repo is `gqp/radagile` (renamed from `gqp/radigile`, which redirects).
+The product is **Radagile** (radagile.com). It was renamed from **Radigile** (radigile.com); always use the new spelling in code, copy, DB names and config. The code/copy rebrand is done. Production now serves https://radagile.com; every radigile.com URL 301-redirects to it. Brand assets (from the radagile brand kit, Dec 2026): logos in `public/imgs/brand/` (use the SVGs; `*-color` on light backgrounds, `*-color-reversed` on the dark sidebar, the `@2x` PNG in emails since mail clients don't render SVG), site icons, `site.webmanifest` and `og-image.png` in `public/`, wired into every layout via `layouts.partials.favicons`. Brand purple `#5B2A86`, lavender `#C9A8EA`, ink `#141414`, wordmark font Outfit. `public/imgs/logo-purple.png` is kept only so emails already sent still show a logo. Still pending: moving email from `email@radigile.com` (Mailgun domain `radigile.com`) to radagile.com. The GitHub repo is `gqp/radagile` (renamed from `gqp/radigile`, which redirects).
 
 ## Commands
 

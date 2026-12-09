@@ -7,6 +7,8 @@
 
     <title>{{ config('app.name', 'Radagile') }}</title>
 
+    @include('layouts.partials.favicons')
+
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/css/adminlte.min.css">

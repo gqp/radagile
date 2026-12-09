@@ -9,6 +9,8 @@
 
     <title>{{ config('app.name', 'Radagile.com - A New Era of Team Growth') }}</title>
 
+    @include('layouts.partials.favicons')
+
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=Nunito" rel="stylesheet">
