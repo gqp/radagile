@@ -99,6 +99,8 @@
 
             <button type="submit" class="btn btn-primary">Update Question</button>
         </form>
+
+        @include('dashboard.admin.questions.partials.clarity-check')
     </div>
 @endsection
 
