@@ -189,6 +189,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['web', 'auth', 'verified', '
 
     // ---- Question Management Routes ----
     Route::post('questions/generate-ai', [QuestionController::class, 'generateWithAI'])->middleware('throttle:20,1')->name('admin.questions.generate-ai');
+    Route::post('questions/clarity-check', [QuestionController::class, 'clarityCheck'])->middleware('throttle:30,1')->name('admin.questions.clarity-check');
     Route::patch('questions/{id}/toggle-active', [QuestionController::class, 'toggleActive'])->name('admin.questions.toggle-active');
     Route::get('questions/export', [QuestionController::class, 'export'])->name('admin.questions.export');
     Route::post('questions/import', [QuestionController::class, 'import'])->name('admin.questions.import');
