@@ -148,6 +148,8 @@
         </div>
     </div>
 
+    @include('dashboard.admin.questions.partials.clarity-check')
+
 </div>
 @endsection
 

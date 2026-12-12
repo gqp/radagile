@@ -3,15 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreQuestionRequest;
 use App\Models\Question;
 use App\Models\QuestionCategory;
-use Illuminate\Http\Request;
-use App\Http\Requests\StoreQuestionRequest;
-use App\Http\Requests\UpdateQuestionRequest;
 use App\Models\Tag;
 use App\Models\TeamFramework;
+use App\Services\Ai\AiUnavailableException;
+use App\Services\Ai\ClarityCheck;
 use App\Services\AiQuestionGenerator;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+
 class QuestionController extends Controller
 {
     public function index(Request $request)
@@ -20,24 +22,24 @@ class QuestionController extends Controller
         $query = Question::with(['category', 'tags']);
 
         // Apply search filter if present (searches in both question text and tags)
-        if ($request->has('search') && !empty($request->search)) {
+        if ($request->has('search') && ! empty($request->search)) {
             $searchTerm = $request->search;
 
             $query->where(function ($q) use ($searchTerm) {
-                $q->where('text', 'LIKE', '%' . $searchTerm . '%') // Search in question text
-                ->orWhereHas('tags', function ($q) use ($searchTerm) {
-                    $q->where('name', 'LIKE', '%' . $searchTerm . '%'); // Search in tag names
-                });
+                $q->where('text', 'LIKE', '%'.$searchTerm.'%') // Search in question text
+                    ->orWhereHas('tags', function ($q) use ($searchTerm) {
+                        $q->where('name', 'LIKE', '%'.$searchTerm.'%'); // Search in tag names
+                    });
             });
         }
 
         // Apply category filter if present
-        if ($request->has('category') && !empty($request->category)) {
+        if ($request->has('category') && ! empty($request->category)) {
             $query->where('category_id', $request->category);
         }
 
         // Apply tag filter if present (filter questions by specific tags)
-        if ($request->has('tags') && !empty($request->tags)) {
+        if ($request->has('tags') && ! empty($request->tags)) {
             $tagNames = $request->tags; // Assume tags are passed as an array of tag names
 
             $query->whereHas('tags', function ($q) use ($tagNames) {
@@ -46,7 +48,7 @@ class QuestionController extends Controller
         }
 
         // Apply sorting if present
-        if ($request->has('sort') && !empty($request->sort)) {
+        if ($request->has('sort') && ! empty($request->sort)) {
             $query->orderBy($request->sort);
         }
 
@@ -66,6 +68,7 @@ class QuestionController extends Controller
         $categories = QuestionCategory::cached(); // Fetch all categories to be used in the form
         $tags = Tag::cached(); // Fetch all existing tags to populate in the form
         $frameworks = TeamFramework::cached(); // AI "framework context" options
+
         return view('dashboard.admin.questions.create', compact('categories', 'tags', 'frameworks'));
     }
 
@@ -84,12 +87,13 @@ class QuestionController extends Controller
                     collect($request->tags)->map(function ($tagName) {
                         return Tag::firstOrCreate(['name' => $tagName])->id;
                     })
-                );// Sync tags with the question
+                ); // Sync tags with the question
             }
 
             return redirect()->route('admin.questions.index')->with('success', 'Question created successfully with tags.');
         } catch (\Exception $e) {
-            \Log::error('Error creating question with tags: ' . $e->getMessage());
+            \Log::error('Error creating question with tags: '.$e->getMessage());
+
             return back()->withErrors(['error' => 'An error occurred while creating the question. Please try again.']);
         }
     }
@@ -99,9 +103,9 @@ class QuestionController extends Controller
         $question = Question::findOrFail($id); // Find the question by ID or throw a 404 error
         $categories = QuestionCategory::cached(); // Fetch all categories for the dropdown
         $tags = Tag::cached();
+
         return view('dashboard.admin.questions.edit', compact('question', 'categories', 'tags')); // Pass the question and categories to the edit view
     }
-
 
     public function update(Request $request, $id)
     {
@@ -136,6 +140,7 @@ class QuestionController extends Controller
     public function show($id)
     {
         $question = Question::findOrFail($id);
+
         return response()->json($question);
     }
 
@@ -143,8 +148,8 @@ class QuestionController extends Controller
     {
         $request->validate([
             'description' => 'required|string|min:10|max:500',
-            'category'    => 'nullable|string|max:100',
-            'framework'   => 'nullable|string|max:100',
+            'category' => 'nullable|string|max:100',
+            'framework' => 'nullable|string|max:100',
         ]);
 
         $result = $generator->generate($request->user(), $request->description, $request->category, $request->framework);
@@ -156,25 +161,48 @@ class QuestionController extends Controller
         return response()->json($result);
     }
 
+    /**
+     * AI clarity check on the form's current (unsaved) question and guide.
+     */
+    public function clarityCheck(Request $request, ClarityCheck $clarity)
+    {
+        $data = $request->validate([
+            'text' => 'required|string|min:5|max:500',
+            'category' => 'nullable|string|max:100',
+            'tips' => 'nullable|array|max:5',
+            'tips.*' => 'nullable|string|max:1000',
+        ]);
+
+        try {
+            return response()->json($clarity->check($request->user(), [
+                'text' => $data['text'],
+                'category' => $data['category'] ?? null,
+                'tips' => array_values($data['tips'] ?? []),
+            ]));
+        } catch (AiUnavailableException $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
+        }
+    }
+
     public function export()
     {
         $questions = Question::with(['category', 'tags'])->orderBy('id')->get();
 
         $payload = [
             'questions' => $questions->map(fn (Question $question) => [
-                'text'      => $question->text,
-                'category'  => $question->category->name ?? null,
-                'tags'      => $question->tags->pluck('name')->values(),
-                'tip_0'     => $question->tip_0,
-                'tip_1'     => $question->tip_1,
-                'tip_2'     => $question->tip_2,
-                'tip_3'     => $question->tip_3,
-                'tip_4'     => $question->tip_4,
+                'text' => $question->text,
+                'category' => $question->category->name ?? null,
+                'tags' => $question->tags->pluck('name')->values(),
+                'tip_0' => $question->tip_0,
+                'tip_1' => $question->tip_1,
+                'tip_2' => $question->tip_2,
+                'tip_3' => $question->tip_3,
+                'tip_4' => $question->tip_4,
                 'is_active' => $question->is_active,
             ])->values(),
         ];
 
-        $filename = 'questions-export-' . now()->format('Y-m-d-His') . '.json';
+        $filename = 'questions-export-'.now()->format('Y-m-d-His').'.json';
 
         return response()->streamDownload(function () use ($payload) {
             echo json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -189,7 +217,7 @@ class QuestionController extends Controller
 
         $data = json_decode(file_get_contents($request->file('file')->getRealPath()), true);
 
-        if (json_last_error() !== JSON_ERROR_NONE || !isset($data['questions']) || !is_array($data['questions'])) {
+        if (json_last_error() !== JSON_ERROR_NONE || ! isset($data['questions']) || ! is_array($data['questions'])) {
             return back()->withErrors(['error' => 'Invalid file. Please upload a JSON file exported from this system.']);
         }
 
@@ -201,6 +229,7 @@ class QuestionController extends Controller
             foreach ($data['questions'] as $row) {
                 if (empty($row['text']) || empty($row['category'])) {
                     $skipped++;
+
                     continue;
                 }
 
@@ -211,14 +240,14 @@ class QuestionController extends Controller
                     ->first();
 
                 $attributes = [
-                    'text'        => $row['text'],
+                    'text' => $row['text'],
                     'category_id' => $category->id,
-                    'tip_0'       => $row['tip_0'] ?? null,
-                    'tip_1'       => $row['tip_1'] ?? null,
-                    'tip_2'       => $row['tip_2'] ?? null,
-                    'tip_3'       => $row['tip_3'] ?? null,
-                    'tip_4'       => $row['tip_4'] ?? null,
-                    'is_active'   => array_key_exists('is_active', $row) ? (bool) $row['is_active'] : true,
+                    'tip_0' => $row['tip_0'] ?? null,
+                    'tip_1' => $row['tip_1'] ?? null,
+                    'tip_2' => $row['tip_2'] ?? null,
+                    'tip_3' => $row['tip_3'] ?? null,
+                    'tip_4' => $row['tip_4'] ?? null,
+                    'is_active' => array_key_exists('is_active', $row) ? (bool) $row['is_active'] : true,
                 ];
 
                 if ($question) {
@@ -229,7 +258,7 @@ class QuestionController extends Controller
                     $created++;
                 }
 
-                if (!empty($row['tags']) && is_array($row['tags'])) {
+                if (! empty($row['tags']) && is_array($row['tags'])) {
                     $tagIds = collect($row['tags'])->filter()->map(
                         fn ($name) => Tag::firstOrCreate(['name' => trim($name)])->id
                     );
@@ -243,13 +272,13 @@ class QuestionController extends Controller
             $message .= ", {$skipped} skipped (missing text or category)";
         }
 
-        return redirect()->route('admin.questions.index')->with('success', $message . '.');
+        return redirect()->route('admin.questions.index')->with('success', $message.'.');
     }
 
     public function toggleActive($id)
     {
         $question = Question::findOrFail($id); // Find question
-        $question->is_active = !$question->is_active; // Toggle `is_active`
+        $question->is_active = ! $question->is_active; // Toggle `is_active`
         $question->save(); // Save changes
 
         return back()->with('success', 'Question status updated successfully.');
@@ -264,7 +293,8 @@ class QuestionController extends Controller
             // Redirect back to the previous page with a success message
             return back()->with('success', 'Question deleted successfully.');
         } catch (\Exception $e) {
-            \Log::error('Error deleting question: ' . $e->getMessage());
+            \Log::error('Error deleting question: '.$e->getMessage());
+
             // Redirect back to the previous page with an error message
             return back()->withErrors(['error' => 'An error occurred while deleting the question. Please try again.']);
         }
