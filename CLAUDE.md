@@ -4,7 +4,7 @@ Agile maturity assessment platform: teams take assessments, admins manage the qu
 
 ## Name
 
-The product is **Radagile** (radagile.com). It was renamed from **Radigile** (radigile.com); always use the new spelling in code, copy, DB names and config. The code/copy rebrand is done. Production now serves https://radagile.com; every radigile.com URL 301-redirects to it. Brand assets (from the radagile brand kit, Dec 2026): logos in `public/imgs/brand/` (use the SVGs; `*-color` on light backgrounds, `*-color-reversed` on the dark sidebar, the `@2x` PNG in emails since mail clients don't render SVG), site icons, `site.webmanifest` and `og-image.png` in `public/`, wired into every layout via `layouts.partials.favicons`. Brand purple `#5B2A86`, lavender `#C9A8EA`, ink `#141414`, wordmark font Outfit. `public/imgs/logo-purple.png` is kept only so emails already sent still show a logo. The GitHub repo is `gqp/radagile` (renamed from `gqp/radigile`, which redirects).
+The product is **Radagile** (radagile.com). It was renamed from **Radigile** (radigile.com); always use the new spelling in code, copy, DB names and config. The code/copy rebrand is done. Production now serves https://radagile.com; every radigile.com URL 301-redirects to it. Brand assets (from the radagile brand kit, Dec 2026): logos in `public/imgs/brand/` (use the SVGs; `*-color` on light backgrounds, `*-color-reversed` on the dark sidebar, the `@2x` PNG in emails since mail clients don't render SVG), site icons, `site.webmanifest` and `og-image.png` in `public/`, wired into every layout via `layouts.partials.favicons`. Brand purple `#5B2A86`, lavender `#C9A8EA`, ink `#141414`, wordmark font Outfit. `public/imgs/logo-purple.png` is kept only so emails already sent still show a logo. The GitHub repo is `gqp/radagile` (**public**; `composer.json` licence is `proprietary` until an open-source licence is chosen; never commit secrets or personal details, and commit as the GitHub no-reply address set in this repo's git config) (renamed from `gqp/radigile`, which redirects).
 
 ## Commands
 
@@ -21,7 +21,7 @@ The product is **Radagile** (radagile.com). It was renamed from **Radigile** (ra
 - PHP 8.5 and Composer from Laravel Herd (`~/Library/Application Support/Herd/bin`; Herd also provides Node via its nvm). Herd Lite and `~/.local/node` are older leftovers. No Homebrew or Docker.
 - MySQL 8.4 from DBngin on 127.0.0.1:3306. DBs `radagile` (dev) and `radagile_testing` (tests), user `radagile` (credentials in `.env`, never committed). Client binary: `/Users/Shared/DBngin/mysql/8.4.7_arm64/bin/mysql`.
 - Port 8030; other local projects use 8000, 8001, 8010, 8020, 8131, 8200.
-- Logins, all with password `password`: the admin from `UserSeeder` (Admin role); with demo data loaded, 20 `demo.<first>.<last>@example.com` users (User role).
+- Logins, all with password `password`: the admin from `UserSeeder` (Admin role; email and name from `ADMIN_EMAIL`/`ADMIN_NAME` in `.env`, default `admin@example.com`, so no personal email is committed); with demo data loaded, 20 `demo.<first>.<last>@example.com` users (User role).
 - Mail goes to the log (`MAIL_MAILER=log`, see `storage/logs/laravel.log`).
 - Optional keys in `.env`: `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` for AI question/assessment generation; `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` for billing (the `/stripe/webhook` route rejects everything until the secret is set).
 
