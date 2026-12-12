@@ -16,6 +16,13 @@ return [
     'name' => env('APP_NAME', 'Radagile.com - A New Era of Team Growth'),
 
     /*
+    | The admin account UserSeeder creates (local and test installs only;
+    | seeders never run in production).
+    */
+    'admin_email' => env('ADMIN_EMAIL', 'admin@example.com'),
+    'admin_name' => env('ADMIN_NAME', 'Admin'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
