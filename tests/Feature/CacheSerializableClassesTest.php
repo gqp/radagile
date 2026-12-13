@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\Assessment;
+use App\Models\Organization;
 use App\Models\Team;
 use App\Models\User;
 use Database\Seeders\DemoDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
@@ -43,6 +45,7 @@ class CacheSerializableClassesTest extends TestCase
             route('admin.questions.create'),
             route('admin.teams.create'),                         // team domains, frameworks
             route('admin.teams.edit', $team),
+            route('admin.organizations.show', Organization::firstOrFail()), // organization maturity
         ];
 
         // First pass fills the cache, second pass must work from the cache.
@@ -63,8 +66,8 @@ class CacheSerializableClassesTest extends TestCase
         $found = array_values(array_unique($found));
 
         // The warm-up really cached objects (otherwise this test proves nothing)...
-        $this->assertContains(\App\Models\Team::class, $found);
-        $this->assertContains(\Spatie\Permission\Models\Role::class, $found);
+        $this->assertContains(Team::class, $found);
+        $this->assertContains(Role::class, $found);
         // ...and every one of them is allow-listed.
         $this->assertSame([], array_values(array_diff($found, $allowed)), 'Cached classes missing from cache.serializable_classes');
     }

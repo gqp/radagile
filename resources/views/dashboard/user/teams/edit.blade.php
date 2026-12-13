@@ -88,6 +88,8 @@
                             @error('team_domain_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
 
+                        @include('dashboard.user.teams._organization-field')
+
                         <div class="mb-4 form-check">
                             <input type="checkbox" class="form-check-input" id="open_to_join_requests" name="open_to_join_requests" value="1"
                                    {{ old('open_to_join_requests', $team->open_to_join_requests) ? 'checked' : '' }}>

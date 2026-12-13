@@ -3,39 +3,41 @@
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\Admin\AdminAssessmentController;
 use App\Http\Controllers\Admin\AdminAssessmentTemplateController;
-use App\Http\Controllers\AssessmentTemplateController;
 use App\Http\Controllers\Admin\AdminNotifyController;
+use App\Http\Controllers\Admin\AdminOrganizationController;
 use App\Http\Controllers\Admin\AdminTeamController;
-use App\Http\Controllers\Admin\TeamMaturityController;
 use App\Http\Controllers\Admin\AdminTeamMemberController;
+use App\Http\Controllers\Admin\AdminTeamMemberRoleController;
 use App\Http\Controllers\Admin\InviteController;
 use App\Http\Controllers\Admin\QuestionCategoryController;
 use App\Http\Controllers\Admin\QuestionController;
+use App\Http\Controllers\Admin\TagController;
 use App\Http\Controllers\Admin\TeamDomainController;
-use App\Http\Controllers\Admin\AdminTeamMemberRoleController;
 use App\Http\Controllers\Admin\TeamFrameworksController;
-use App\Http\Controllers\Admin\TeamInvitationController;
+use App\Http\Controllers\Admin\TeamMaturityController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AssessmentController;
+use App\Http\Controllers\AssessmentResponseController;
+use App\Http\Controllers\AssessmentResultController;
+use App\Http\Controllers\AssessmentTemplateController;
 use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\BillingController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotifyController;
+use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserTeamController;
-use App\Http\Controllers\UserTeamMemberController;
 use App\Http\Controllers\UserTeamJoinRequestController;
+use App\Http\Controllers\UserTeamMemberController;
 use App\Http\Middleware\CheckActiveStatus;
 use App\Http\Middleware\ForcePasswordReset;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\TagController;
-use App\Http\Controllers\AssessmentController;
-use App\Http\Controllers\AssessmentResponseController;
-use App\Http\Controllers\AssessmentResultController;
-use App\Http\Controllers\BillingController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\StripeWebhookController;
+use Laravel\Cashier\Http\Middleware\VerifyWebhookSignature;
 
 /*
 |--------------------------------------------------------------------------
@@ -72,13 +74,12 @@ Route::middleware(['web'])->group(function () {
 
 // ----------------- Authenticated User Routes -----------------
 Route::middleware(['web', 'auth', ForcePasswordReset::class])->group(function () {
-    Route::get('/password/force-reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'showForcePasswordResetForm'])
+    Route::get('/password/force-reset', [ResetPasswordController::class, 'showForcePasswordResetForm'])
         ->name('password.force.reset');
 
-    Route::post('/password/force-reset', [App\Http\Controllers\Auth\ResetPasswordController::class, 'processForcePasswordReset'])
+    Route::post('/password/force-reset', [ResetPasswordController::class, 'processForcePasswordReset'])
         ->name('password.force.reset.process');
 });
-
 
 // ----------------- Unified Dashboard -----------------
 Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -88,7 +89,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 // ----------------- Admin Routes -----------------
 Route::group(['prefix' => 'admin', 'middleware' => ['web', 'auth', 'verified', 'permission:access-admin-panel', CheckActiveStatus::class, ForcePasswordReset::class]], function () {
     // ---- Dashboard and Admin Profile----
-    Route::get('/dashboard', fn() => redirect()->route('dashboard'))->name('admin.dashboard');
+    Route::get('/dashboard', fn () => redirect()->route('dashboard'))->name('admin.dashboard');
     Route::get('/profile', [AdminController::class, 'profile'])->name('admin.profile');
     Route::get('/settings', [AdminController::class, 'settings'])->name('admin.settings');
     Route::post('/settings/demo-data', [AdminController::class, 'runDemoDataSeeder'])->name('admin.demo-data.run');
@@ -132,6 +133,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['web', 'auth', 'verified', '
     Route::get('/team-maturity', [TeamMaturityController::class, 'index'])->name('admin.team-maturity.index');
 
     // ---- Admin Team Management ----
+    Route::resource('/organizations', AdminOrganizationController::class)->names('admin.organizations');
+
     Route::resource('/teams', AdminTeamController::class)->names([
         'index' => 'admin.teams.index',      // View all teams
         'create' => 'admin.teams.create',   // Create new team
@@ -152,11 +155,11 @@ Route::group(['prefix' => 'admin', 'middleware' => ['web', 'auth', 'verified', '
     ])->except(['show']);
 
     Route::resource('team-member-roles', AdminTeamMemberRoleController::class)->names([
-        'index'   => 'admin.team-member-roles.index',
-        'create'  => 'admin.team-member-roles.create',
-        'store'   => 'admin.team-member-roles.store',
-        'edit'    => 'admin.team-member-roles.edit',
-        'update'  => 'admin.team-member-roles.update',
+        'index' => 'admin.team-member-roles.index',
+        'create' => 'admin.team-member-roles.create',
+        'store' => 'admin.team-member-roles.store',
+        'edit' => 'admin.team-member-roles.edit',
+        'update' => 'admin.team-member-roles.update',
         'destroy' => 'admin.team-member-roles.destroy',
     ])->except(['show']);
 
@@ -247,7 +250,7 @@ Route::prefix('user')
     ->group(function () {
 
         // ---- User Dashboard ----
-        Route::get('/dashboard', fn() => redirect()->route('dashboard'))->name('user.dashboard');
+        Route::get('/dashboard', fn () => redirect()->route('dashboard'))->name('user.dashboard');
 
         // ---- User Team Management ----
         // Registered before the resource route below: Route::resource registers
@@ -266,25 +269,38 @@ Route::prefix('user')
         ]);
 
         // Emails link here (GET); accepting/declining happens on My Teams via POST.
-        Route::get('/teams/invite/{code}',          [UserTeamMemberController::class, 'showInvite'])->name('user.teams.invite.show');
-        Route::post('/teams/invite/{code}/accept',  [UserTeamMemberController::class, 'acceptInvite'])->name('user.teams.invite.accept');
+        Route::get('/teams/invite/{code}', [UserTeamMemberController::class, 'showInvite'])->name('user.teams.invite.show');
+        Route::post('/teams/invite/{code}/accept', [UserTeamMemberController::class, 'acceptInvite'])->name('user.teams.invite.accept');
         Route::post('/teams/invite/{code}/decline', [UserTeamMemberController::class, 'declineInvite'])->name('user.teams.invite.decline');
 
-        Route::get('/search/users',                             [UserTeamController::class, 'searchUsers'])->name('user.search.users');
-        Route::get('/teams/{team}/members/search',              [UserTeamMemberController::class, 'searchUsers'])->name('user.teams.members.search');
-        Route::post('/teams/{team}/members',                   [UserTeamMemberController::class, 'addMember'])->name('user.teams.members.add');
-        Route::post('/teams/{team}/members/batch',             [UserTeamMemberController::class, 'batchInvite'])->name('user.teams.members.batch');
-        Route::post('/teams/{team}/members/invite',            [UserTeamMemberController::class, 'invite'])->name('user.teams.members.invite');
-        Route::delete('/teams/{team}/members/{member}',        [UserTeamMemberController::class, 'removeMember'])->name('user.teams.members.remove');
-        Route::patch('/teams/{team}/members/{member}/role',    [UserTeamMemberController::class, 'updateRole'])->name('user.teams.members.update-role');
+        Route::get('/search/users', [UserTeamController::class, 'searchUsers'])->name('user.search.users');
+        Route::get('/teams/{team}/members/search', [UserTeamMemberController::class, 'searchUsers'])->name('user.teams.members.search');
+        Route::post('/teams/{team}/members', [UserTeamMemberController::class, 'addMember'])->name('user.teams.members.add');
+        Route::post('/teams/{team}/members/batch', [UserTeamMemberController::class, 'batchInvite'])->name('user.teams.members.batch');
+        Route::post('/teams/{team}/members/invite', [UserTeamMemberController::class, 'invite'])->name('user.teams.members.invite');
+        Route::delete('/teams/{team}/members/{member}', [UserTeamMemberController::class, 'removeMember'])->name('user.teams.members.remove');
+        Route::patch('/teams/{team}/members/{member}/role', [UserTeamMemberController::class, 'updateRole'])->name('user.teams.members.update-role');
         Route::patch('/teams/{team}/members/{member}/assessment-access', [UserTeamMemberController::class, 'updateAssessmentAccess'])->name('user.teams.members.assessment-access');
         Route::delete('/teams/{team}/invitations/{invitation}', [UserTeamMemberController::class, 'revokeInvitation'])->name('user.teams.invitations.revoke');
 
+        // ---- Organizations (optional groups of teams) ----
+        Route::get('/organizations/invitations/{code}', [OrganizationController::class, 'showInvitation'])->name('user.organizations.invitations.show');
+        Route::post('/organizations/invitations/{code}/accept', [OrganizationController::class, 'acceptInvitation'])->name('user.organizations.invitations.accept');
+        Route::post('/organizations/invitations/{code}/decline', [OrganizationController::class, 'declineInvitation'])->name('user.organizations.invitations.decline');
+        Route::resource('/organizations', OrganizationController::class)->except(['edit'])->names('user.organizations');
+        Route::post('/organizations/{organization}/invitations', [OrganizationController::class, 'invite'])->name('user.organizations.invite');
+        Route::delete('/organizations/{organization}/invitations/{invitation}', [OrganizationController::class, 'revokeInvitation'])->name('user.organizations.invitations.revoke');
+        Route::patch('/organizations/{organization}/members/{member}', [OrganizationController::class, 'updateMemberRole'])->name('user.organizations.members.update');
+        Route::delete('/organizations/{organization}/members/{member}', [OrganizationController::class, 'removeMember'])->name('user.organizations.members.remove');
+        Route::post('/organizations/{organization}/leave', [OrganizationController::class, 'leave'])->name('user.organizations.leave');
+        Route::post('/organizations/{organization}/teams', [OrganizationController::class, 'addTeam'])->name('user.organizations.teams.add');
+        Route::delete('/organizations/{organization}/teams/{team}', [OrganizationController::class, 'removeTeam'])->name('user.organizations.teams.remove');
+
         // ---- Team Join Requests ----
         Route::post('/teams/{team}/join-requests', [UserTeamJoinRequestController::class, 'store'])->name('user.teams.join-requests.store');
-        Route::delete('/join-requests/{joinRequest}',    [UserTeamJoinRequestController::class, 'cancel'])->name('user.join-requests.cancel');
+        Route::delete('/join-requests/{joinRequest}', [UserTeamJoinRequestController::class, 'cancel'])->name('user.join-requests.cancel');
         Route::post('/join-requests/{joinRequest}/approve', [UserTeamJoinRequestController::class, 'approve'])->name('user.join-requests.approve');
-        Route::post('/join-requests/{joinRequest}/reject',  [UserTeamJoinRequestController::class, 'reject'])->name('user.join-requests.reject');
+        Route::post('/join-requests/{joinRequest}/reject', [UserTeamJoinRequestController::class, 'reject'])->name('user.join-requests.reject');
 
         // ---- Assessment Templates ----
         Route::post('/assessment-templates/{template}/request-public', [AssessmentTemplateController::class, 'requestPublic'])->name('user.assessment-templates.request-public');
@@ -306,30 +322,30 @@ Route::prefix('user')
 Route::prefix('user/assessments')
     ->middleware(['web', 'auth', 'verified', CheckActiveStatus::class])
     ->group(function () {
-        Route::get('/',                                           [AssessmentController::class, 'index'])->name('user.assessments.index');
-        Route::get('/create',                                     [AssessmentController::class, 'create'])->name('user.assessments.create');
-        Route::post('/',                                          [AssessmentController::class, 'store'])->name('user.assessments.store');
-        Route::get('/{assessment}',                               [AssessmentController::class, 'show'])->name('user.assessments.show');
-        Route::post('/{assessment}/save-as-template',             [AssessmentController::class, 'saveAsTemplate'])->name('user.assessments.save-as-template');
-        Route::delete('/{assessment}',                            [AssessmentController::class, 'destroy'])->name('user.assessments.destroy');
-        Route::post('/{assessment}/publish',                      [AssessmentController::class, 'publish'])->name('user.assessments.publish');
-        Route::post('/{assessment}/close',                        [AssessmentController::class, 'close'])->name('user.assessments.close');
-        Route::post('/{assessment}/questions',                    [AssessmentController::class, 'addQuestion'])->name('user.assessments.questions.add');
-        Route::delete('/{assessment}/questions/{questionId}',     [AssessmentController::class, 'removeQuestion'])->name('user.assessments.questions.remove');
-        Route::post('/{assessment}/questions/generate-ai',        [AssessmentController::class, 'generateQuestion'])->middleware('throttle:20,1')->name('user.assessments.questions.generate-ai');
-        Route::post('/{assessment}/questions/ai',                 [AssessmentController::class, 'createAndAddQuestion'])->name('user.assessments.questions.create-ai');
-        Route::get('/{assessment}/ai/context',                    [AssessmentController::class, 'aiContext'])->name('user.assessments.ai.context');
-        Route::post('/{assessment}/ai/generate-batch',            [AssessmentController::class, 'generateQuestionsBatch'])->middleware('throttle:6,1')->name('user.assessments.ai.generate-batch');
+        Route::get('/', [AssessmentController::class, 'index'])->name('user.assessments.index');
+        Route::get('/create', [AssessmentController::class, 'create'])->name('user.assessments.create');
+        Route::post('/', [AssessmentController::class, 'store'])->name('user.assessments.store');
+        Route::get('/{assessment}', [AssessmentController::class, 'show'])->name('user.assessments.show');
+        Route::post('/{assessment}/save-as-template', [AssessmentController::class, 'saveAsTemplate'])->name('user.assessments.save-as-template');
+        Route::delete('/{assessment}', [AssessmentController::class, 'destroy'])->name('user.assessments.destroy');
+        Route::post('/{assessment}/publish', [AssessmentController::class, 'publish'])->name('user.assessments.publish');
+        Route::post('/{assessment}/close', [AssessmentController::class, 'close'])->name('user.assessments.close');
+        Route::post('/{assessment}/questions', [AssessmentController::class, 'addQuestion'])->name('user.assessments.questions.add');
+        Route::delete('/{assessment}/questions/{questionId}', [AssessmentController::class, 'removeQuestion'])->name('user.assessments.questions.remove');
+        Route::post('/{assessment}/questions/generate-ai', [AssessmentController::class, 'generateQuestion'])->middleware('throttle:20,1')->name('user.assessments.questions.generate-ai');
+        Route::post('/{assessment}/questions/ai', [AssessmentController::class, 'createAndAddQuestion'])->name('user.assessments.questions.create-ai');
+        Route::get('/{assessment}/ai/context', [AssessmentController::class, 'aiContext'])->name('user.assessments.ai.context');
+        Route::post('/{assessment}/ai/generate-batch', [AssessmentController::class, 'generateQuestionsBatch'])->middleware('throttle:6,1')->name('user.assessments.ai.generate-batch');
         Route::get('/{assessment}/ai/generate-batch/{requestId}', [AssessmentController::class, 'pollGenerateBatch'])->name('user.assessments.ai.generate-batch.poll');
-        Route::post('/{assessment}/ai/commit',                    [AssessmentController::class, 'commitGeneratedQuestions'])->name('user.assessments.ai.commit');
-        Route::post('/{assessment}/evaluators',                   [AssessmentController::class, 'inviteEvaluator'])->name('user.assessments.evaluators.invite');
+        Route::post('/{assessment}/ai/commit', [AssessmentController::class, 'commitGeneratedQuestions'])->name('user.assessments.ai.commit');
+        Route::post('/{assessment}/evaluators', [AssessmentController::class, 'inviteEvaluator'])->name('user.assessments.evaluators.invite');
         Route::delete('/{assessment}/evaluators/{evaluatorUser}', [AssessmentController::class, 'removeEvaluator'])->name('user.assessments.evaluators.remove');
-        Route::put('/{assessment}/participants',                  [AssessmentController::class, 'updateParticipants'])->name('user.assessments.participants.update');
-        Route::get('/{assessment}/take',                          [AssessmentResponseController::class, 'show'])->name('user.assessments.take');
+        Route::put('/{assessment}/participants', [AssessmentController::class, 'updateParticipants'])->name('user.assessments.participants.update');
+        Route::get('/{assessment}/take', [AssessmentResponseController::class, 'show'])->name('user.assessments.take');
         Route::post('/{assessment}/questions/{question}/explain', [AssessmentResponseController::class, 'explain'])->name('user.assessments.questions.explain')->middleware('throttle:20,1');
-        Route::post('/{assessment}/responses',                    [AssessmentResponseController::class, 'store'])->name('user.assessments.responses.store');
-        Route::get('/{assessment}/results',                       [AssessmentResultController::class, 'show'])->name('user.assessments.results');
-        Route::post('/{assessment}/feedback',                     [AssessmentResultController::class, 'feedback'])->name('user.assessments.feedback')->middleware('throttle:10,1');
+        Route::post('/{assessment}/responses', [AssessmentResponseController::class, 'store'])->name('user.assessments.responses.store');
+        Route::get('/{assessment}/results', [AssessmentResultController::class, 'show'])->name('user.assessments.results');
+        Route::post('/{assessment}/feedback', [AssessmentResultController::class, 'feedback'])->name('user.assessments.feedback')->middleware('throttle:10,1');
     });
 
 // ----------------- Misc Subscription Routes -----------------
@@ -349,4 +365,4 @@ Route::middleware(['web', 'auth', 'verified', 'permission:access-user-portal', C
 
 // ----------------- Stripe Webhook -----------------
 Route::post('/stripe/webhook', [StripeWebhookController::class, 'handleWebhook'])
-    ->middleware(\Laravel\Cashier\Http\Middleware\VerifyWebhookSignature::class);
+    ->middleware(VerifyWebhookSignature::class);

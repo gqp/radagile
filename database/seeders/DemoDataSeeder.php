@@ -9,6 +9,7 @@ use App\Models\AssessmentQuestion;
 use App\Models\AssessmentResponse;
 use App\Models\AssessmentResult;
 use App\Models\Invite;
+use App\Models\Organization;
 use App\Models\Plan;
 use App\Models\Question;
 use App\Models\QuestionCategory;
@@ -20,6 +21,7 @@ use App\Models\TeamInvitation;
 use App\Models\TeamMemberRole;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -39,6 +41,8 @@ class DemoDataSeeder extends Seeder
 {
     private const HISTORY_MONTHS = 9;
 
+    private const ORGANIZATION_NAME = 'Northwind Demo Co';
+
     private const TEAM_NAMES = [
         'Platform Engineering', 'Growth Squad', 'Checkout Experience',
         'Data Platform', 'Mobile Guild', 'Design Systems',
@@ -54,6 +58,9 @@ class DemoDataSeeder extends Seeder
 
         $this->command?->info('Seeding demo teams...');
         $teams = $this->seedTeams($users);
+
+        $this->command?->info('Seeding demo organization...');
+        $this->seedOrganization($teams);
 
         $this->command?->info('Seeding team invitations...');
         $this->seedTeamInvitations($teams, $users);
@@ -77,6 +84,7 @@ class DemoDataSeeder extends Seeder
     /**
      * Removes everything this seeder creates, identified the same way
      * seedTeams()/seedUsers()/seedAdminInvites() tag their own rows (team
+     *
      * name allowlist, "demo.*@example.com" email pattern, "DEMO"-prefixed
      * invite codes) — so it's safe to call even if the seeder was never run,
      * or run multiple times.
@@ -97,8 +105,8 @@ class DemoDataSeeder extends Seeder
         if ($blocking->isNotEmpty()) {
             throw new \RuntimeException(
                 'Demo data was not removed: these teams are owned by demo accounts and would be deleted with them: '
-                . $blocking->pluck('name')->implode(', ')
-                . '. Give each one a real owner first (Admin → Teams → Edit).'
+                .$blocking->pluck('name')->implode(', ')
+                .'. Give each one a real owner first (Admin → Teams → Edit).'
             );
         }
 
@@ -109,6 +117,7 @@ class DemoDataSeeder extends Seeder
             // Deleting a team cascades to its assessments, and from there to
             // assessment_questions/responses/results/evaluators/excluded_members,
             // plus team_invitations and the team_user pivot.
+            self::demoOrganizations()->delete(); // teams just leave it
             self::demoTeams()->delete();
 
             // Deleting a user cascades to their subscriptions and any
@@ -127,7 +136,7 @@ class DemoDataSeeder extends Seeder
      * How much demo data currently exists, identified exactly the way
      * tearDown() finds what to delete.
      *
-     * @return array{users: int, teams: int, assessments: int, invites: int}
+     * @return array{users: int, teams: int, assessments: int, invites: int, organizations: int}
      */
     public static function status(): array
     {
@@ -136,7 +145,41 @@ class DemoDataSeeder extends Seeder
             'teams' => self::demoTeams()->count(),
             'assessments' => Assessment::whereIn('team_id', self::demoTeams()->select('id'))->count(),
             'invites' => self::demoInvites()->count(),
+            'organizations' => self::demoOrganizations()->count(),
         ];
+    }
+
+    /** Organizations owned by demo users. */
+    private static function demoOrganizations()
+    {
+        return Organization::whereIn('owner_id', self::demoUsers()->select('id'));
+    }
+
+    /**
+     * One organization holding all but the last demo team (so a team outside
+     * any organization exists too), owned by the first team's owner, with the
+     * other team owners as members and one admin.
+     */
+    private function seedOrganization($teams): void
+    {
+        if ($teams->count() < 3) {
+            return;
+        }
+
+        $owner = $teams->first()->owner;
+        $organization = Organization::firstOrCreate(
+            ['name' => self::ORGANIZATION_NAME, 'owner_id' => $owner->id],
+            ['description' => 'Demo organization: product and platform teams.'],
+        );
+
+        $inOrg = $teams->slice(0, $teams->count() - 1);
+        foreach ($inOrg->pluck('owner')->unique('id')->reject(fn ($u) => $u->id === $owner->id)->values() as $i => $user) {
+            $organization->members()->syncWithoutDetaching([$user->id => ['role' => $i === 0 ? 'admin' : 'member']]);
+        }
+        foreach ($inOrg as $team) {
+            $team->update(['organization_id' => $organization->id]);
+        }
+        $organization->forgetMaturity();
     }
 
     private static function demoUsers()
@@ -314,7 +357,9 @@ class DemoDataSeeder extends Seeder
 
         foreach ($bank as $categoryName => $questions) {
             $category = QuestionCategory::where('name', $categoryName)->first();
-            if (!$category) continue;
+            if (! $category) {
+                continue;
+            }
 
             foreach ($questions as [$text, $tips]) {
                 Question::updateOrCreate(
@@ -333,19 +378,19 @@ class DemoDataSeeder extends Seeder
     // Users
     // ------------------------------------------------------------------
 
-    /** @return \Illuminate\Support\Collection<int, User> */
+    /** @return Collection<int, User> */
     private function seedUsers()
     {
         $plans = Plan::all()->keyBy('interval');
         $firstNames = ['Ava', 'Liam', 'Noah', 'Emma', 'Mia', 'Ethan', 'Sofia', 'Lucas', 'Zoe', 'Mason', 'Ella', 'Owen', 'Grace', 'Leo', 'Nina', 'Kai', 'Ruby', 'Theo', 'Ivy', 'Max'];
-        $lastNames  = ['Chen', 'Patel', 'Nguyen', 'Garcia', 'Müller', 'Kowalski', 'Silva', 'Okafor', 'Andersson', 'Rossi'];
+        $lastNames = ['Chen', 'Patel', 'Nguyen', 'Garcia', 'Müller', 'Kowalski', 'Silva', 'Okafor', 'Andersson', 'Rossi'];
 
         $users = collect();
         $i = 0;
         foreach ($firstNames as $first) {
             $i++;
             $last = $lastNames[$i % count($lastNames)];
-            $email = 'demo.' . Str::slug($first . '.' . $last) . '@example.com';
+            $email = 'demo.'.Str::slug($first.'.'.$last).'@example.com';
 
             $user = User::firstOrCreate(['email' => $email], [
                 'name' => "{$first} {$last}",
@@ -355,13 +400,13 @@ class DemoDataSeeder extends Seeder
                 'last_login_at' => now()->subDays(rand(0, 30)),
             ]);
 
-            if (!$user->hasRole('User') && !$user->hasRole('Admin')) {
+            if (! $user->hasRole('User') && ! $user->hasRole('Admin')) {
                 $user->assignRole('User');
             }
 
             // Spread across plans: ~50% free, ~30% monthly, ~20% yearly, a
             // few with a cancelled subscription (is_active=false) for realism.
-            if (!$user->activeSubscription() && $plans->isNotEmpty()) {
+            if (! $user->activeSubscription() && $plans->isNotEmpty()) {
                 $roll = rand(1, 100);
                 $plan = $roll <= 50 ? ($plans['free'] ?? $plans->first())
                     : ($roll <= 80 ? ($plans['monthly'] ?? $plans->first()) : ($plans['yearly'] ?? $plans->first()));
@@ -385,7 +430,7 @@ class DemoDataSeeder extends Seeder
     // Teams
     // ------------------------------------------------------------------
 
-    /** @return \Illuminate\Support\Collection<int, Team> */
+    /** @return Collection<int, Team> */
     private function seedTeams($users)
     {
         $domainIds = TeamDomain::pluck('id')->all();
@@ -418,7 +463,7 @@ class DemoDataSeeder extends Seeder
             $memberCount = rand(4, 6);
 
             foreach ($candidates->take($memberCount) as $member) {
-                if (!$team->members()->where('users.id', $member->id)->exists()) {
+                if (! $team->members()->where('users.id', $member->id)->exists()) {
                     $role = $memberRoles->isNotEmpty()
                         ? $memberRoles->random()->slug
                         : 'member';
@@ -464,7 +509,7 @@ class DemoDataSeeder extends Seeder
 
         for ($i = 0; $i < 5; $i++) {
             Invite::firstOrCreate([
-                'code' => 'DEMO' . strtoupper(Str::random(6)),
+                'code' => 'DEMO'.strtoupper(Str::random(6)),
             ], [
                 'created_by' => $admin->id,
                 'max_uses' => 1,
@@ -533,7 +578,7 @@ class DemoDataSeeder extends Seeder
             $assessment = Assessment::create([
                 'team_id' => $team->id,
                 'created_by' => $team->owner_id,
-                'title' => '[Demo] ' . $periodDate->format('F Y') . ' Maturity Check',
+                'title' => '[Demo] '.$periodDate->format('F Y').' Maturity Check',
                 'description' => 'Monthly team maturity check-in.',
                 'status' => 'closed',
             ]);
@@ -561,7 +606,9 @@ class DemoDataSeeder extends Seeder
             $resultRows = [];
 
             foreach ($memberIds as $userId) {
-                if ($userId === $excludedId) continue;
+                if ($userId === $excludedId) {
+                    continue;
+                }
 
                 $scores = [];
                 foreach ($questionPool as $question) {
@@ -624,10 +671,10 @@ class DemoDataSeeder extends Seeder
                 ];
             }
 
-            if (!empty($responseRows)) {
+            if (! empty($responseRows)) {
                 DB::table('assessment_responses')->insert($responseRows);
             }
-            if (!empty($resultRows)) {
+            if (! empty($resultRows)) {
                 DB::table('assessment_results')->insert($resultRows);
             }
         }

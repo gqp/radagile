@@ -4,27 +4,30 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\Searchable;
 use App\Http\Controllers\Concerns\Sortable;
+use App\Mail\TeamInviteNotification;
 use App\Models\Assessment;
 use App\Models\AssessmentTemplatePublishRequest;
+use App\Models\Organization;
 use App\Models\Team;
+use App\Models\TeamDomain;
+use App\Models\TeamFramework;
 use App\Models\TeamInvitation;
 use App\Models\TeamJoinRequest;
 use App\Models\TeamMemberRole;
 use App\Models\User;
 use App\Services\TeamMaturityService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use App\Models\TeamDomain;
-use App\Models\TeamFramework;
 
 class UserTeamController extends Controller
 {
-    use Sortable, Searchable;
+    use Searchable, Sortable;
 
-    public function __construct(private TeamMaturityService $teamMaturityService)
-    {
-    }
+    public function __construct(private TeamMaturityService $teamMaturityService) {}
 
     /**
      * Display a listing of teams the authenticated user belongs to or owns.
@@ -34,16 +37,15 @@ class UserTeamController extends Controller
         $user = Auth::user();
 
         $pendingInvites = TeamInvitation::where('email', $user->email)
-            ->where(fn($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->with('team')
             ->get();
 
         $ownedQuery = $user->teamsOwned()
             ->with(['framework', 'members'])
-            ->withCount(['invitations as pending_count' => fn($q) =>
-                $q->where(fn($q2) => $q2->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->withCount(['invitations as pending_count' => fn ($q) => $q->where(fn ($q2) => $q2->whereNull('expires_at')->orWhere('expires_at', '>', now())),
             ])
-            ->withCount(['joinRequests as pending_requests_count' => fn($q) => $q->pending()]);
+            ->withCount(['joinRequests as pending_requests_count' => fn ($q) => $q->pending()]);
         $this->applySearch($ownedQuery, ['name', 'description'], 'owned_search');
         $this->applySort($ownedQuery, ['name', 'created_at'], 'created_at', 'desc', 'owned_sort', 'owned_dir');
         $ownedTeams = $ownedQuery->paginate(15, ['*'], 'owned_page')->withQueryString();
@@ -58,9 +60,9 @@ class UserTeamController extends Controller
         $pendingAssessments = Assessment::where('status', 'active')
             ->whereHas('team', function ($q) use ($user) {
                 $q->where('owner_id', $user->id)
-                  ->orWhereHas('members', fn($m) => $m->where('users.id', $user->id));
+                    ->orWhereHas('members', fn ($m) => $m->where('users.id', $user->id));
             })
-            ->whereDoesntHave('results', fn($q) => $q->where('user_id', $user->id))
+            ->whereDoesntHave('results', fn ($q) => $q->where('user_id', $user->id))
             ->with('team')
             ->get();
 
@@ -76,20 +78,21 @@ class UserTeamController extends Controller
 
         if (request()->ajax()) {
             $partials = [
-                'owned'  => ['dashboard.user.teams._owned-results', ['ownedTeams' => $ownedTeams]],
+                'owned' => ['dashboard.user.teams._owned-results', ['ownedTeams' => $ownedTeams]],
                 'member' => ['dashboard.user.teams._member-results', ['memberTeams' => $memberTeams]],
             ];
             [$view, $data] = $partials[request('section')] ?? $partials['owned'];
+
             return view($view, [...$data, 'maturityByTeamId' => $maturityByTeamId]);
         }
 
         return view('dashboard.user.teams.index', [
-            'ownedTeams'             => $ownedTeams,
-            'memberTeams'            => $memberTeams,
-            'pendingInvites'         => $pendingInvites,
-            'pendingAssessments'     => $pendingAssessments,
-            'maturityByTeamId'       => $maturityByTeamId,
-            'myPendingJoinRequests'  => $myPendingJoinRequests,
+            'ownedTeams' => $ownedTeams,
+            'memberTeams' => $memberTeams,
+            'pendingInvites' => $pendingInvites,
+            'pendingAssessments' => $pendingAssessments,
+            'maturityByTeamId' => $maturityByTeamId,
+            'myPendingJoinRequests' => $myPendingJoinRequests,
         ]);
     }
 
@@ -104,7 +107,7 @@ class UserTeamController extends Controller
             ->where('id', $id)
             ->where(function ($q) use ($userId) {
                 $q->where('owner_id', $userId)
-                  ->orWhereHas('members', fn($m) => $m->where('users.id', $userId));
+                    ->orWhereHas('members', fn ($m) => $m->where('users.id', $userId));
             })
             ->firstOrFail();
 
@@ -155,14 +158,14 @@ class UserTeamController extends Controller
 
     public function create()
     {
-        $teamDomains    = TeamDomain::cached();
+        $teamDomains = TeamDomain::cached();
         $teamFrameworks = TeamFramework::cached();
-        $memberRoles    = TeamMemberRole::allOrdered();
+        $memberRoles = TeamMemberRole::allOrdered();
 
         return view('dashboard.user.teams.create', compact('teamDomains', 'teamFrameworks', 'memberRoles'));
     }
 
-    public function searchUsers(Request $request): \Illuminate\Http\JsonResponse
+    public function searchUsers(Request $request): JsonResponse
     {
         $q = trim($request->input('q', ''));
 
@@ -173,7 +176,7 @@ class UserTeamController extends Controller
         $users = User::where('id', '!=', Auth::id())
             ->where(function ($query) use ($q) {
                 $query->where('name', 'like', "%{$q}%")
-                      ->orWhere('email', 'like', "%{$q}%");
+                    ->orWhere('email', 'like', "%{$q}%");
             })
             ->limit(8)
             ->get(['id', 'name', 'email']);
@@ -188,7 +191,7 @@ class UserTeamController extends Controller
     {
         $user = Auth::user();
 
-        if (!Team::canCreateMoreTeams($user)) {
+        if (! Team::canCreateMoreTeams($user)) {
             return redirect()->route('user.teams.index')
                 ->with('error', 'You have reached the maximum number of teams allowed on your current plan.');
         }
@@ -210,21 +213,26 @@ class UserTeamController extends Controller
         ]);
 
         $request->validate([
-            'members'        => 'nullable|array',
-            'members.*.id'   => 'required|exists:users,id',
+            'members' => 'nullable|array',
+            'members.*.id' => 'required|exists:users,id',
             'members.*.role' => ['required', Rule::exists('team_member_roles', 'slug')],
         ]);
 
+        $organizationId = $this->organizationIdFrom($request);
+
         $team = Team::create([
-            'name'              => $validated['name'],
-            'description'       => $validated['description'] ?? null,
-            'type'              => $validated['type'],
-            'team_domain_id'    => $validated['team_domain_id'],
+            'name' => $validated['name'],
+            'description' => $validated['description'] ?? null,
+            'type' => $validated['type'],
+            'team_domain_id' => $validated['team_domain_id'],
             'team_framework_id' => $validated['team_framework_id'],
-            'owner_id'          => Auth::id(),
+            'owner_id' => Auth::id(),
         ]);
 
         $team->syncPractices($validated['practices'] ?? null);
+        if ($organizationId) {
+            $team->moveToOrganization($organizationId);
+        }
 
         // Send invitations to pre-selected members — they must accept before joining.
         // Batch-fetch up front instead of one query per member.
@@ -233,21 +241,25 @@ class UserTeamController extends Controller
 
         $inviteCount = 0;
         foreach ($request->input('members', []) as $memberData) {
-            if ((int) $memberData['id'] === Auth::id()) continue;
+            if ((int) $memberData['id'] === Auth::id()) {
+                continue;
+            }
 
             $member = $members->get($memberData['id']);
-            if (!$member) continue;
+            if (! $member) {
+                continue;
+            }
 
             $invitation = $team->invitations()->create([
-                'email'      => $member->email,
-                'role'       => $memberData['role'],
-                'code'       => \Illuminate\Support\Str::random(32),
+                'email' => $member->email,
+                'role' => $memberData['role'],
+                'code' => Str::random(32),
                 'created_by' => Auth::id(),
                 'expires_at' => now()->addDays(7),
             ]);
 
-            \Illuminate\Support\Facades\Mail::to($member->email)->queue(
-                new \App\Mail\TeamInviteNotification(
+            Mail::to($member->email)->queue(
+                new TeamInviteNotification(
                     $invitation->code,
                     $team->name,
                     route('user.teams.invite.show', $invitation->code)
@@ -273,7 +285,7 @@ class UserTeamController extends Controller
             ->where('owner_id', Auth::id())
             ->firstOrFail();
 
-        $teamDomains    = TeamDomain::cached();
+        $teamDomains = TeamDomain::cached();
         $teamFrameworks = TeamFramework::cached();
 
         return view('dashboard.user.teams.edit', compact('team', 'teamDomains', 'teamFrameworks'));
@@ -285,21 +297,22 @@ class UserTeamController extends Controller
     public function update(Request $request, $id)
     {
         $validated = $request->validate([
-            'name'              => 'required|string|max:255',
-            'description'       => 'nullable|string',
-            'type'              => ['required', Rule::in(array_keys(Team::TYPES))],
-            'team_domain_id'    => 'required|exists:team_domains,id',
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'type' => ['required', Rule::in(array_keys(Team::TYPES))],
+            'team_domain_id' => 'required|exists:team_domains,id',
             'team_framework_id' => 'required|exists:team_frameworks,id',
             'practices' => 'nullable|array',
             'practices.*' => 'integer|exists:question_categories,id',
         ], [
-            'team_domain_id.required'    => 'Please select a valid team domain.',
+            'team_domain_id.required' => 'Please select a valid team domain.',
             'team_framework_id.required' => 'Please select a valid team framework.',
         ]);
 
         $team = Team::findOrFail($id);
 
         abort_unless(Auth::id() === $team->owner_id, 403);
+        $organizationId = $this->organizationIdFrom($request, $team);
 
         // Update team details
         $team->update([
@@ -313,7 +326,31 @@ class UserTeamController extends Controller
 
         $team->syncPractices($validated['practices'] ?? null);
 
+        if ($organizationId !== $team->organization_id) {
+            $team->moveToOrganization($organizationId);
+        }
+
         return redirect()->route('user.teams.show', $team->id)->with('success', 'Team updated successfully!');
     }
 
+    /**
+     * The organization chosen on the team form: one the user belongs to, or
+     * the team's current one. Empty means none. No field on the form (the
+     * user has no organizations) keeps the team's current one.
+     */
+    private function organizationIdFrom(Request $request, ?Team $team = null): ?int
+    {
+        if (! $request->has('organization_id')) {
+            return $team?->organization_id;
+        }
+
+        $allowed = Organization::forUser(Auth::user())->pluck('id')
+            ->when($team?->organization_id, fn ($ids) => $ids->push($team->organization_id));
+
+        $request->validate(['organization_id' => ['nullable', 'integer', Rule::in($allowed->all())]], [
+            'organization_id.in' => 'Choose one of your organizations.',
+        ]);
+
+        return $request->filled('organization_id') ? (int) $request->input('organization_id') : null;
+    }
 }
