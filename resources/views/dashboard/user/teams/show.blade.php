@@ -87,6 +87,21 @@
                             <p class="text-muted">No category data available.</p>
                         @endforelse
 
+                        @php $benchmark = $team->organization?->benchmark(); @endphp
+                        @if ($benchmark && $maturity['overall'] !== null)
+                            @php $diff = round($maturity['overall'] - $benchmark['overall'], 2); @endphp
+                            <p class="small mt-3 mb-0" data-testid="org-comparison">
+                                <i class="bi bi-buildings"></i> {{ $team->organization->name }} average: <strong>{{ number_format($benchmark['overall'], 1) }} / 4</strong>
+                                @if ($diff > 0.05)
+                                    <span class="text-success">({{ number_format(abs($diff), 1) }} above)</span>
+                                @elseif ($diff < -0.05)
+                                    <span class="text-danger">({{ number_format(abs($diff), 1) }} below)</span>
+                                @else
+                                    <span class="text-muted">(about average)</span>
+                                @endif
+                            </p>
+                        @endif
+
                         @if ($maturity['participation'] !== null)
                             <p class="text-muted small mt-3 mb-0">
                                 <i class="fas fa-users"></i> {{ $maturity['participation'] }}% of members responded
@@ -136,6 +151,19 @@
                     <dl class="row mb-0">
                         <dt class="col-sm-5">Owner</dt>
                         <dd class="col-sm-7">{{ $team->owner->name ?? '—' }}</dd>
+                        <dt class="col-sm-5">Organization</dt>
+                        <dd class="col-sm-7">
+                            @if ($team->organization)
+                                @if ($team->organization->hasMember(auth()->user()))
+                                    <a href="{{ route('user.organizations.show', $team->organization) }}">{{ $team->organization->name }}</a>
+                                @else
+                                    {{ $team->organization->name }}
+                                @endif
+                            @else
+                                <span class="text-body-secondary">None</span>
+                                @if ($isOwner)<a href="{{ route('user.teams.edit', $team) }}" class="small ms-1">Add to one</a>@endif
+                            @endif
+                        </dd>
                         <dt class="col-sm-5">Domain</dt>
                         <dd class="col-sm-7">{{ $team->domain->name ?? '—' }}</dd>
                         <dt class="col-sm-5">Framework</dt>

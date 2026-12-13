@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Assessment;
+use App\Models\Organization;
+use App\Models\OrganizationInvitation;
+use App\Models\Subscription;
 use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\TeamJoinRequest;
 use App\Models\User;
-use App\Models\Subscription;
 use App\Services\TeamMaturityService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -15,9 +17,7 @@ use Illuminate\Support\Facades\Cache;
 
 class DashboardController extends Controller
 {
-    public function __construct(private TeamMaturityService $teamMaturityService)
-    {
-    }
+    public function __construct(private TeamMaturityService $teamMaturityService) {}
 
     public function index()
     {
@@ -33,9 +33,10 @@ class DashboardController extends Controller
     private function adminDashboard()
     {
         $stats = [
-            'users'         => User::count(),
-            'teams'         => Team::count(),
-            'assessments'   => Assessment::count(),
+            'users' => User::count(),
+            'teams' => Team::count(),
+            'organizations' => Organization::count(),
+            'assessments' => Assessment::count(),
             'subscriptions' => Subscription::where('is_active', true)->count(),
         ];
 
@@ -93,24 +94,24 @@ class DashboardController extends Controller
 
     private function userDashboard(User $user)
     {
-        $ownedTeams   = $user->teamsOwned ?? collect();
-        $memberTeams  = $user->teamsMemberOf ?? collect();
+        $ownedTeams = $user->teamsOwned ?? collect();
+        $memberTeams = $user->teamsMemberOf ?? collect();
         $subscription = $user->activeSubscription();
 
         // Assessments relevant to the user that are still active and awaiting
         // their response — via team membership/ownership or an evaluator invite.
         $toTakeQuery = Assessment::where('created_by', '!=', $user->id)
             ->where('status', 'active')
-            ->whereDoesntHave('results', fn($q) => $q->where('user_id', $user->id))
+            ->whereDoesntHave('results', fn ($q) => $q->where('user_id', $user->id))
             ->where(function ($q) use ($user) {
                 $q->where(function ($teamQ) use ($user) {
-                        $teamQ->whereHas('team', function ($tq) use ($user) {
-                                $tq->where('owner_id', $user->id)
-                                   ->orWhereHas('members', fn($m) => $m->where('users.id', $user->id));
-                            })
-                            ->whereDoesntHave('excludedMembers', fn($e) => $e->where('user_id', $user->id));
+                    $teamQ->whereHas('team', function ($tq) use ($user) {
+                        $tq->where('owner_id', $user->id)
+                            ->orWhereHas('members', fn ($m) => $m->where('users.id', $user->id));
                     })
-                    ->orWhereHas('evaluators', fn($e) => $e->where('user_id', $user->id));
+                        ->whereDoesntHave('excludedMembers', fn ($e) => $e->where('user_id', $user->id));
+                })
+                    ->orWhereHas('evaluators', fn ($e) => $e->where('user_id', $user->id));
             });
 
         $pendingAssessments = (clone $toTakeQuery)->count();
@@ -151,7 +152,21 @@ class DashboardController extends Controller
             ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->count();
 
+        // Organizations: role, team count, and the average for owners/admins.
+        $myOrganizations = Organization::forUser($user)->withCount('teams')->get()->map(function (Organization $org) use ($user) {
+            $role = $org->roleOf($user);
+
+            return [
+                'organization' => $org,
+                'role' => $role,
+                'average' => in_array($role, ['owner', 'admin'], true) ? $org->averageScore() : null,
+            ];
+        });
+        $organizationInvitations = OrganizationInvitation::pendingFor($user->email)->get();
+        $canCreateOrganization = $user->canCreateOrganization();
+
         return view('dashboard.index', compact(
+            'myOrganizations', 'organizationInvitations', 'canCreateOrganization',
             'ownedTeams', 'memberTeams', 'subscription', 'myTeams',
             'pendingAssessments', 'assessmentsToTake', 'myCreatedAssessments', 'assessmentsTaken', 'teamMaturity',
             'pendingJoinRequests', 'pendingInvitesSent'

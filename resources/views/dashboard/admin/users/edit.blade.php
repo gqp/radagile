@@ -91,6 +91,25 @@
                         </form>
                     </div>
                 </div>
+
+                {{-- Organizations --}}
+                @php $orgs = $user->organizationsOwned->map(fn ($o) => [$o, 'Owner'])->concat($user->organizations->map(fn ($o) => [$o, \App\Models\Organization::ROLES[$o->pivot->role] ?? $o->pivot->role]))->sortBy(fn ($e) => $e[0]->name); @endphp
+                <div class="card shadow-sm mt-4" data-testid="user-organizations">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <strong><i class="bi bi-buildings"></i> Organizations</strong>
+                        <span class="small text-muted">Can own {{ $user->organizationLimit() ?? 'unlimited' }} on their plan</span>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        @forelse ($orgs as [$org, $orgRole])
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <a href="{{ route('admin.organizations.show', $org) }}">{{ $org->name }}</a>
+                                <span class="badge {{ $orgRole === 'Owner' ? 'bg-warning text-dark' : 'bg-secondary' }}">{{ $orgRole }}</span>
+                            </li>
+                        @empty
+                            <li class="list-group-item text-muted">Not in any organization.</li>
+                        @endforelse
+                    </ul>
+                </div>
             </div>
         </div>
     </div>

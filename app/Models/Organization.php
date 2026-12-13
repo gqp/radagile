@@ -125,6 +125,14 @@ class Organization extends Model
         ];
     }
 
+    /** Average overall score of teams with results (any number), or null. */
+    public function averageScore(): ?float
+    {
+        $rated = $this->maturity()->filter(fn ($entry) => $entry['overall'] !== null);
+
+        return $rated->isNotEmpty() ? round($rated->avg('overall'), 2) : null;
+    }
+
     public function forgetMaturity(): void
     {
         Cache::forget($this->maturityCacheKey());

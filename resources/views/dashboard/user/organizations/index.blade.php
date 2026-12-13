@@ -9,8 +9,18 @@
             <h2 class="mb-1">Organizations</h2>
             <p class="text-body-secondary mb-0">Group your teams to see how they're maturing side by side. Optional: teams work fine on their own.</p>
         </div>
-        <a href="{{ route('user.organizations.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New organization</a>
+        @if ($canCreate)
+            <a href="{{ route('user.organizations.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New organization</a>
+        @else
+            <a href="{{ route('billing.index') }}" class="btn btn-outline-primary"><i class="bi bi-arrow-up-circle"></i> Upgrade to create one</a>
+        @endif
     </div>
+    @unless ($canCreate)
+        <p class="small text-body-secondary">
+            {{ $limit === 0 ? "Your plan doesn't include creating organizations." : "You've used your plan's {$limit} ".Str::plural('organization', $limit).'.' }}
+            You can still join organizations other people invite you to.
+        </p>
+    @endunless
 
     @if ($invitations->isNotEmpty())
         <div class="card shadow-sm mb-4 border-primary">
@@ -61,7 +71,11 @@
                 <i class="bi bi-buildings fs-1 text-body-secondary"></i>
                 <h5 class="mt-3">No organizations yet</h5>
                 <p class="text-body-secondary mb-3">Running several teams? Create an organization to compare them in one dashboard.<br>Only team averages are shared, never anyone's individual answers.</p>
-                <a href="{{ route('user.organizations.create') }}" class="btn btn-primary">Create an organization</a>
+                @if ($canCreate)
+                    <a href="{{ route('user.organizations.create') }}" class="btn btn-primary">Create an organization</a>
+                @else
+                    <a href="{{ route('billing.index') }}" class="btn btn-primary">See plans</a>
+                @endif
             </div>
         </div>
     @endforelse

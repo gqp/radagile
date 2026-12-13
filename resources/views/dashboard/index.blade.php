@@ -18,7 +18,7 @@
     <h4 class="mb-4">Admin Overview</h4>
 
     <div class="row g-3 mb-4">
-        <div class="col-lg-3 col-sm-6">
+        <div class="col-xl col-lg-4 col-sm-6">
             <div class="small-box small-box--brand-1">
                 <div class="inner">
                     <h3>{{ $stats['users'] }}</h3>
@@ -28,7 +28,7 @@
                 <a href="{{ route('admin.users.index') }}" class="small-box-footer">Manage <i class="fas fa-arrow-circle-right"></i></a>
             </div>
         </div>
-        <div class="col-lg-3 col-sm-6">
+        <div class="col-xl col-lg-4 col-sm-6">
             <div class="small-box small-box--brand-2">
                 <div class="inner">
                     <h3>{{ $stats['teams'] }}</h3>
@@ -38,7 +38,17 @@
                 <a href="{{ route('admin.teams.index') }}" class="small-box-footer">Manage <i class="fas fa-arrow-circle-right"></i></a>
             </div>
         </div>
-        <div class="col-lg-3 col-sm-6">
+        <div class="col-xl col-lg-4 col-sm-6">
+            <div class="small-box small-box--brand-1">
+                <div class="inner">
+                    <h3>{{ $stats['organizations'] }}</h3>
+                    <p>Organizations</p>
+                </div>
+                <div class="icon"><i class="bi bi-buildings"></i></div>
+                <a href="{{ route('admin.organizations.index') }}" class="small-box-footer">Manage <i class="fas fa-arrow-circle-right"></i></a>
+            </div>
+        </div>
+        <div class="col-xl col-lg-4 col-sm-6">
             <div class="small-box small-box--brand-3">
                 <div class="inner">
                     <h3>{{ $stats['assessments'] }}</h3>
@@ -48,7 +58,7 @@
                 <a href="{{ route('user.assessments.index') }}" class="small-box-footer">View <i class="fas fa-arrow-circle-right"></i></a>
             </div>
         </div>
-        <div class="col-lg-3 col-sm-6">
+        <div class="col-xl col-lg-4 col-sm-6">
             <div class="small-box small-box--brand-4">
                 <div class="inner">
                     <h3>{{ $stats['subscriptions'] }}</h3>
@@ -301,7 +311,14 @@
 
     <h4 class="mb-4">Welcome back, {{ Auth::user()->name }}!</h4>
 
-    @if ($ownedTeams->count() >= 2 && ! \App\Models\Organization::forUser(Auth::user())->exists())
+    @if ($organizationInvitations->isNotEmpty())
+        <div class="alert alert-primary d-flex flex-wrap align-items-center justify-content-between gap-2" data-testid="org-invitations">
+            <span><i class="bi bi-envelope-open"></i> You're invited to join {{ $organizationInvitations->map(fn ($i) => $i->organization->name)->join(', ', ' and ') }}.</span>
+            <a href="{{ route('user.organizations.index') }}" class="btn btn-sm btn-primary">Review {{ Str::plural('invitation', $organizationInvitations->count()) }}</a>
+        </div>
+    @endif
+
+    @if ($canCreateOrganization && $ownedTeams->count() >= 2 && $myOrganizations->isEmpty())
         <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2">
             <span><i class="bi bi-buildings"></i> Running several teams? Create an organization to compare them in one dashboard.</span>
             <a href="{{ route('user.organizations.create') }}" class="btn btn-sm btn-outline-primary">Create an organization</a>
@@ -400,6 +417,7 @@
                                 @if (array_intersect(array_keys(\App\Services\Ai\Ai::planFeatures()), $planFeatures))
                                     &nbsp;|&nbsp; AI uses per month: <strong>{{ $subscription->plan->ai_monthly_limit ?? 'Unlimited' }}</strong>
                                 @endif
+                                &nbsp;|&nbsp; Organizations: <strong>{{ $subscription->plan->max_organizations ?? 'Unlimited' }}</strong>
                             </small>
                         </div>
                     </div>
@@ -426,6 +444,31 @@
             @endif
         </div>
     </div>
+
+    {{-- Organizations --}}
+    @if ($myOrganizations->isNotEmpty())
+        <div class="card shadow-sm mb-4" data-testid="my-organizations">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <strong><i class="bi bi-buildings"></i> My Organizations</strong>
+                <a href="{{ route('user.organizations.index') }}" class="btn btn-sm btn-outline-secondary">All organizations</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                @foreach ($myOrganizations as $entry)
+                    <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <span>
+                            <a href="{{ route('user.organizations.show', $entry['organization']) }}" class="fw-semibold">{{ $entry['organization']->name }}</a>
+                            <span class="badge {{ $entry['role'] === 'owner' ? 'bg-warning text-dark' : 'bg-secondary' }} ms-1">{{ ucfirst($entry['role']) }}</span>
+                            <span class="small text-muted ms-1">{{ $entry['organization']->teams_count }} {{ Str::plural('team', $entry['organization']->teams_count) }}</span>
+                        </span>
+                        @if ($entry['average'] !== null)
+                            @php $cls = $entry['average'] >= 3 ? 'bg-success' : ($entry['average'] >= 2 ? 'bg-warning text-dark' : 'bg-danger'); @endphp
+                            <span class="small">Average <span class="badge {{ $cls }}">{{ number_format($entry['average'], 1) }} / 4</span></span>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     {{-- Quick links --}}
     <div class="row g-3">

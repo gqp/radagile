@@ -38,6 +38,18 @@
         </div>
 
         <div class="mb-3">
+            <label for="organization_id" class="form-label">Organization</label>
+            <select class="form-select @error('organization_id') is-invalid @enderror" id="organization_id" name="organization_id">
+                <option value="">No organization</option>
+                @foreach (\App\Models\Organization::orderBy('name')->get(['id', 'name']) as $organization)
+                    <option value="{{ $organization->id }}" @selected((string) old('organization_id', $team->organization_id) === (string) $organization->id)>{{ $organization->name }}</option>
+                @endforeach
+            </select>
+            @error('organization_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            <div class="form-text">If the team owner isn't in the organization, they're added as a member.</div>
+        </div>
+
+        <div class="mb-3">
             <label for="team_domain_id" class="form-label">Team Domain</label>
             <select class="form-control" id="team_domain_id" name="team_domain_id" required>
                 @foreach ($teamDomains as $domain)

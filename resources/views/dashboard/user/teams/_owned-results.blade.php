@@ -23,6 +23,9 @@
                 <tr>
                     <td>
                         <strong>{{ $team->name }}</strong>
+                        @if($team->organization)
+                            <br><small class="text-muted"><i class="bi bi-buildings" aria-hidden="true"></i> {{ $team->organization->name }}</small>
+                        @endif
                         @if($team->description)
                             <br><small class="text-muted">{{ Str::limit($team->description, 60) }}</small>
                         @endif

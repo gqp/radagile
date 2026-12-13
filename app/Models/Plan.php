@@ -23,6 +23,7 @@ class Plan extends Model
         'stripe_livemode',
         'max_teams',
         'max_members',
+        'max_organizations',
         'ai_monthly_limit',
         'features',
     ];
@@ -32,6 +33,7 @@ class Plan extends Model
         'features' => 'array',
         'stripe_livemode' => 'boolean',
         'ai_monthly_limit' => 'integer',
+        'max_organizations' => 'integer',
     ];
 
     /**
@@ -87,6 +89,11 @@ class Plan extends Model
         $lines = [
             $this->max_teams ? $this->max_teams.' '.str('team')->plural($this->max_teams) : null,
             $this->max_members ? 'Up to '.$this->max_members.' '.str('member')->plural($this->max_members).' per team' : null,
+            match (true) {
+                $this->max_organizations === null => 'Unlimited organizations',
+                $this->max_organizations > 0 => $this->max_organizations.' '.str('organization')->plural($this->max_organizations).' to compare teams',
+                default => null,
+            },
         ];
 
         $aiTools = collect(Ai::planFeatures())->filter(fn ($label, $key) => $this->hasFeature($key));

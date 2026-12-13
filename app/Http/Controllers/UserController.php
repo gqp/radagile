@@ -121,7 +121,7 @@ class UserController extends Controller
     public function edit($id)
     {
         // Retrieve the user by ID with subscription and roles
-        $user = User::with('planSubscription.plan', 'roles')->findOrFail($id);
+        $user = User::with('planSubscription.plan', 'roles', 'organizationsOwned', 'organizations')->findOrFail($id);
 
         // Retrieve all available plans
         $plans = Plan::cached();

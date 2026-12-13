@@ -50,6 +50,7 @@
                                             <td>
                                                 <small>Teams: <strong>{{ $plan->max_teams }}</strong></small><br>
                                                 <small>Members: <strong>{{ $plan->max_members }}</strong></small><br>
+                                                <small>Organizations: <strong>{{ $plan->max_organizations ?? 'Unlimited' }}</strong></small><br>
                                                 <small>AI: <strong>{{ collect(\App\Services\Ai\Ai::planFeatures())->filter(fn ($l, $k) => $plan->hasFeature($k))->values()->implode(', ') ?: 'None' }}</strong>
                                                     @if (collect($plan->features ?? [])->contains(fn ($f) => str_starts_with($f, 'ai-')))
                                                         ({{ $plan->ai_monthly_limit === null ? 'unlimited' : $plan->ai_monthly_limit.'/month' }})

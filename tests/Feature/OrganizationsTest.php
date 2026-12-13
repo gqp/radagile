@@ -26,11 +26,12 @@ class OrganizationsTest extends TestCase
 
     protected $seed = true;
 
-    private function user(string $name): User
+    private function user(string $name, string $interval = 'free'): User
     {
         $u = User::factory()->create(['name' => $name, 'is_active' => true]);
         $u->assignRole('User');
-        Subscription::create(['user_id' => $u->id, 'plan_id' => Plan::free()->id, 'starts_at' => now(), 'is_active' => true]);
+        $plan = $interval === 'free' ? Plan::free() : Plan::where('interval', $interval)->firstOrFail();
+        Subscription::create(['user_id' => $u->id, 'plan_id' => $plan->id, 'starts_at' => now(), 'is_active' => true]);
 
         return $u;
     }
@@ -59,9 +60,9 @@ class OrganizationsTest extends TestCase
         return $a;
     }
 
-    public function test_anyone_can_create_an_organization_and_bring_their_teams(): void
+    public function test_paid_users_can_create_an_organization_and_bring_their_teams(): void
     {
-        $owner = $this->user('Olivia Owner');
+        $owner = $this->user('Olivia Owner', 'monthly');
         $mine = $this->team($owner, 'Payments');
         $other = $this->team($this->user('Someone Else'), 'Not Mine');
 
@@ -232,5 +233,87 @@ class OrganizationsTest extends TestCase
             ->assertSee('Orgs')
             ->assertSee('title="Acme (owner), Bluebird (admin)"', false)
             ->assertSee('2 orgs');
+    }
+
+    public function test_plan_limits_how_many_organizations_a_user_can_own(): void
+    {
+        // Free: none, but joining someone else's is fine.
+        $free = $this->user('Fran Free');
+        $this->actingAs($free)->get(route('user.organizations.create'))->assertRedirect(route('user.organizations.index'));
+        $this->actingAs($free)->post(route('user.organizations.store'), ['name' => 'Nope'])->assertSessionHas('error');
+        $this->assertSame(0, Organization::count());
+        $this->actingAs($free)->get(route('user.organizations.index'))->assertSee('Upgrade to create one')->assertDontSee('New organization');
+        Organization::create(['name' => 'Theirs', 'owner_id' => $this->user('Paid', 'monthly')->id])->members()->attach($free->id, ['role' => 'member']);
+        $this->assertFalse($free->canCreateOrganization());
+
+        // Monthly: one.
+        $paid = $this->user('Pat Paid', 'monthly');
+        $this->actingAs($paid)->post(route('user.organizations.store'), ['name' => 'First'])->assertRedirect();
+        $this->actingAs($paid)->post(route('user.organizations.store'), ['name' => 'Second'])->assertSessionHas('error');
+        $this->assertSame(1, $paid->organizationsOwned()->count());
+
+        // Blank on the plan = unlimited; admins are never limited.
+        Plan::where('interval', 'monthly')->first()->update(['max_organizations' => null]);
+        $this->assertTrue($paid->fresh()->canCreateOrganization());
+        $this->assertNull(User::role('Admin')->first()->organizationLimit());
+    }
+
+    public function test_plan_form_saves_the_organization_limit_and_pricing_shows_it(): void
+    {
+        $admin = User::role('Admin')->firstOrFail();
+        $plan = Plan::where('interval', 'monthly')->firstOrFail();
+        $this->assertSame(1, $plan->max_organizations);
+        $this->assertSame(0, Plan::free()->max_organizations);
+
+        $this->actingAs($admin)->get(route('admin.plans.edit', $plan))->assertOk()->assertSee('Max Organizations');
+        $this->actingAs($admin)->put(route('admin.plans.update', $plan), [
+            'name' => $plan->name, 'price' => $plan->price, 'interval' => 'monthly', 'is_active' => 1,
+            'max_teams' => 3, 'max_members' => 10, 'max_organizations' => 2, 'features' => [],
+        ])->assertRedirect();
+        $this->assertSame(2, $plan->fresh()->max_organizations);
+        $this->assertContains('2 organizations to compare teams', $plan->fresh()->highlights());
+        $this->assertNotContains('0 organizations to compare teams', Plan::free()->highlights());
+    }
+
+    public function test_dashboard_and_team_page_show_organizations(): void
+    {
+        $owner = $this->user('Olivia Owner', 'monthly');
+        $org = Organization::create(['name' => 'Acme', 'owner_id' => $owner->id]);
+        $payments = $this->team($owner, 'Payments', $org);
+        $this->results($payments, 3);
+        $this->results($this->team($owner, 'Search', $org), 1);
+        OrganizationInvitation::create(['organization_id' => Organization::create(['name' => 'Bluebird', 'owner_id' => $this->user('B')->id])->id, 'email' => $owner->email, 'role' => 'member', 'code' => 'abc123']);
+
+        $this->actingAs($owner)->get(route('dashboard'))->assertOk()
+            ->assertSee('My Organizations')->assertSee('Acme')->assertSee('2.0 / 4')
+            ->assertSee("You're invited to join Bluebird", false)
+            ->assertSee('Organizations: <strong>1</strong>', false);
+
+        $this->actingAs($owner)->get(route('user.teams.show', $payments))->assertOk()
+            ->assertSee('Acme average')->assertSee('1.0 above');
+        $this->actingAs($owner)->get(route('user.teams.index'))->assertOk()->assertSee('Acme');
+    }
+
+    public function test_admin_pages_show_and_set_organizations(): void
+    {
+        $admin = User::role('Admin')->firstOrFail();
+        $owner = $this->user('Olivia Owner');
+        $org = Organization::create(['name' => 'Acme', 'owner_id' => $this->user('Org Owner')->id]);
+        $team = $this->team($owner, 'Payments');
+
+        $this->actingAs($admin)->get(route('dashboard'))->assertOk()->assertSee('Organizations');
+
+        // Setting a team's organization adds its owner as a member.
+        $this->actingAs($admin)->put(route('admin.teams.update', $team), [
+            'name' => 'Payments', 'type' => 'private', 'team_domain_id' => $team->team_domain_id,
+            'team_framework_id' => $team->team_framework_id, 'owner_id' => $owner->id, 'organization_id' => $org->id,
+        ])->assertRedirect();
+        $this->assertSame($org->id, $team->fresh()->organization_id);
+        $this->assertSame('member', $org->roleOf($owner));
+
+        $this->actingAs($admin)->get(route('admin.teams.index'))->assertOk()->assertSee('Acme');
+        $this->actingAs($admin)->get(route('admin.teams.show', $team))->assertOk()->assertSee('Acme');
+        $this->actingAs($admin)->get(route('admin.users.edit', $owner))->assertOk()
+            ->assertSee('Can own 0 on their plan')->assertSee('Acme');
     }
 }

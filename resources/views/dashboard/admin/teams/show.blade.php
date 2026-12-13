@@ -51,6 +51,14 @@
                             @endif
                         </dd>
 
+                        <dt class="col-sm-5">Organization</dt>
+                        <dd class="col-sm-7">
+                            @if ($team->organization)
+                                <a href="{{ route('admin.organizations.show', $team->organization) }}">{{ $team->organization->name }}</a>
+                            @else
+                                <span class="text-muted">None</span>
+                            @endif
+                        </dd>
                         <dt class="col-sm-5">Domain</dt>
                         <dd class="col-sm-7">{{ $team->domain->name ?? '—' }}</dd>
 
