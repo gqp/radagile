@@ -39,7 +39,7 @@
                 <div class="card-body py-3">
                     @if ($orgAverage !== null)
                         <div class="display-5 fw-bold text-dark">{{ number_format($orgAverage, 1) }}<small class="fs-5">/4</small></div>
-                        <div class="text-muted small mt-1">Org Average</div>
+                        <div class="text-muted small mt-1">{{ $organization->name }} average</div>
                         @php $orgDiff = round($overallTeamScore - $orgAverage, 2); @endphp
                         @if ($orgDiff > 0.05)
                             <div class="small text-success mt-1"><i class="fas fa-arrow-up"></i> {{ number_format(abs($orgDiff), 1) }} above</div>
@@ -50,8 +50,14 @@
                         @endif
                     @else
                         <div class="display-5 fw-bold text-dark">—</div>
-                        <div class="text-muted small mt-1">Org Average</div>
-                        <div class="small text-muted mt-1">No org-wide data yet</div>
+                        <div class="text-muted small mt-1">Organization average</div>
+                        <div class="small text-muted mt-1">
+                            @if ($organization)
+                                Shown once {{ \App\Models\Organization::MIN_TEAMS_FOR_COMPARISON }} teams in {{ $organization->name }} have results
+                            @else
+                                This team isn't in an organization
+                            @endif
+                        </div>
                     @endif
                 </div>
             </div>
@@ -121,7 +127,9 @@
                         @if ($hasExternalData)
                         <th class="text-center">Evaluator Avg</th>
                         @endif
+                        @if ($orgCategoryData)
                         <th class="text-center">Org Avg</th>
+                        @endif
                     </tr>
                 </thead>
                 <tbody>
@@ -136,6 +144,7 @@
                             <span class="badge bg-warning text-dark">{{ number_format($externalData[$i], 1) }}</span>
                         </td>
                         @endif
+                        @if ($orgCategoryData)
                         <td class="text-center">
                             @if ($orgCategoryData[$i] !== null)
                                 <span class="badge bg-dark">{{ number_format($orgCategoryData[$i], 1) }}</span>
@@ -143,6 +152,7 @@
                                 <span class="text-muted">—</span>
                             @endif
                         </td>
+                        @endif
                     </tr>
                     @endforeach
                 </tbody>

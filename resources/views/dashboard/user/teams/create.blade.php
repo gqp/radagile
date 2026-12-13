@@ -75,6 +75,8 @@
 
                         <x-team-practices framework-select="team_framework_id" />
 
+                        @include('dashboard.user.teams._organization-field')
+
                         <div class="mb-0">
                             <label for="type" class="form-label fw-semibold">Visibility</label>
                             <select name="type" id="type" class="form-select @error('type') is-invalid @enderror" required>

@@ -23,9 +23,13 @@ class DemoDataRemovalSafetyTest extends TestCase
     protected $seed = true;
 
     private User $admin;
+
     private User $real;
+
     private Team $realLookalike;
+
     private Team $realTeam;
+
     private Assessment $realAssessment;
 
     protected function setUp(): void
@@ -66,7 +70,7 @@ class DemoDataRemovalSafetyTest extends TestCase
 
     public function test_status_counts_only_demo_data(): void
     {
-        $this->assertSame(['users' => 20, 'teams' => 6, 'assessments' => 66, 'invites' => 5], DemoDataSeeder::status());
+        $this->assertSame(['users' => 20, 'teams' => 6, 'assessments' => 66, 'invites' => 5, 'organizations' => 1], DemoDataSeeder::status());
     }
 
     public function test_remove_keeps_all_real_data(): void
@@ -76,7 +80,7 @@ class DemoDataRemovalSafetyTest extends TestCase
             ->assertRedirect()
             ->assertSessionHas('success');
 
-        $this->assertSame(['users' => 0, 'teams' => 0, 'assessments' => 0, 'invites' => 0], DemoDataSeeder::status());
+        $this->assertSame(['users' => 0, 'teams' => 0, 'assessments' => 0, 'invites' => 0, 'organizations' => 0], DemoDataSeeder::status());
 
         // Real people, teams, assessments and invites are untouched.
         $this->assertModelExists($this->admin);

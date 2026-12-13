@@ -131,7 +131,7 @@
             <div class="alert alert-light border shadow-sm d-flex align-items-center gap-3 mb-4">
                 <span class="badge {{ $orgScoreClass }} fs-6">{{ number_format($orgAverage, 1) }} / 4</span>
                 <span>
-                    <strong>Org-wide average maturity</strong>
+                    <strong>Average maturity across all teams</strong>
                     @if ($orgTrend === 'up')
                         <i class="fas fa-arrow-up text-success ms-1" title="Improved since previous assessments"></i>
                     @elseif ($orgTrend === 'down')
@@ -300,6 +300,13 @@
     @endforeach
 
     <h4 class="mb-4">Welcome back, {{ Auth::user()->name }}!</h4>
+
+    @if ($ownedTeams->count() >= 2 && ! \App\Models\Organization::forUser(Auth::user())->exists())
+        <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span><i class="bi bi-buildings"></i> Running several teams? Create an organization to compare them in one dashboard.</span>
+            <a href="{{ route('user.organizations.create') }}" class="btn btn-sm btn-outline-primary">Create an organization</a>
+        </div>
+    @endif
 
     <div class="row g-3 mb-4">
         <div class="col-lg-4 col-md-6 col-sm-6">

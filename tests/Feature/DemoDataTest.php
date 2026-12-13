@@ -83,7 +83,7 @@ class DemoDataTest extends TestCase
             ->delete(route('admin.demo-data.remove'))
             ->assertRedirect();
 
-        $this->assertSame(['users' => 0, 'teams' => 0, 'assessments' => 0, 'invites' => 0], DemoDataSeeder::status());
+        $this->assertSame(['users' => 0, 'teams' => 0, 'assessments' => 0, 'invites' => 0, 'organizations' => 0], DemoDataSeeder::status());
         $this->assertSame(1, User::count());
     }
 }

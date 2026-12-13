@@ -3,12 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Assessment;
-use App\Models\Team;
 use App\Services\Ai\AiUnavailableException;
 use App\Services\Ai\ResultsFeedback;
 use App\Services\TeamMaturityService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Cache;
 
 class AssessmentResultController extends Controller
 {
@@ -56,21 +54,19 @@ class AssessmentResultController extends Controller
         $overallTeamScore = $assessment->results()->where('respondent_type', 'member')->avg('overall_score');
         $overallExternalScore = $assessment->results()->where('respondent_type', 'external')->avg('overall_score');
 
-        // Same cache/computation the admin dashboard uses, so "Org Average"
-        // means the same number everywhere it appears.
-        $maturitySnapshot = Cache::remember('admin.team_maturity_snapshot', now()->addMinutes(15), function () {
-            return $this->teamMaturityService->build(Team::with('members')->get());
-        });
-        $ratedTeams = $maturitySnapshot->filter(fn ($entry) => $entry['overall'] !== null);
-        $orgAverage = $ratedTeams->isNotEmpty() ? round($ratedTeams->avg('overall'), 2) : null;
-
-        $orgCategoryAverages = $this->teamMaturityService->orgCategoryAverages($maturitySnapshot);
-        $orgCategoryData = $categories->map(fn ($cat) => $orgCategoryAverages[$cat] ?? null)->toArray();
+        // Compared only with the team's own organization (2+ teams with
+        // results), never with other organizations' teams.
+        $organization = $assessment->team->organization;
+        $benchmark = $organization?->benchmark();
+        $orgAverage = $benchmark['overall'] ?? null;
+        $orgCategoryData = $benchmark
+            ? $categories->map(fn ($cat) => $benchmark['categories'][$cat] ?? null)->toArray()
+            : null;
 
         return view('dashboard.user.assessments.results', compact(
             'assessment', 'categories', 'memberData', 'externalData',
             'hasExternalData', 'individualScores', 'isOwner',
-            'overallTeamScore', 'overallExternalScore', 'orgAverage', 'orgCategoryData'
+            'overallTeamScore', 'overallExternalScore', 'orgAverage', 'orgCategoryData', 'organization'
         ));
     }
 

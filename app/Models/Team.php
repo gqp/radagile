@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class Team extends Model
 {
@@ -27,6 +27,7 @@ class Team extends Model
         'team_domain_id', // References the `team_domains` table
         'team_framework_id',   // References the `team_frameworks` table
         'owner_id',
+        'organization_id', // optional, see Organization
         'open_to_join_requests',
     ];
 
@@ -50,6 +51,24 @@ class Team extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    /**
+     * Put the team in an organization (or take it out with null), keeping
+     * both organizations' cached averages current.
+     */
+    public function moveToOrganization(?int $organizationId): void
+    {
+        $previous = $this->organization;
+        $this->update(['organization_id' => $organizationId]);
+        $previous?->forgetMaturity();
+        $this->unsetRelation('organization');
+        $this->organization?->forgetMaturity();
     }
 
     /**
@@ -92,7 +111,7 @@ class Team extends Model
 
         $role = $this->members()->where('users.id', $user->id)->first()?->pivot->role;
 
-        if (!$role) {
+        if (! $role) {
             return false;
         }
 
@@ -202,7 +221,7 @@ class Team extends Model
 
     public function assessments(): HasMany
     {
-        return $this->hasMany(\App\Models\Assessment::class);
+        return $this->hasMany(Assessment::class);
     }
 
     public function domain()
@@ -228,9 +247,9 @@ class Team extends Model
      * The practices (question categories) this team's assessments draw on:
      * its own choice if it made one, otherwise its framework's defaults.
      *
-     * @return \Illuminate\Support\Collection<int, QuestionCategory>
+     * @return Collection<int, QuestionCategory>
      */
-    public function practices(): \Illuminate\Support\Collection
+    public function practices(): Collection
     {
         $chosen = $this->practiceOverrides()->orderBy('name')->get();
 
@@ -265,6 +284,4 @@ class Team extends Model
 
         $this->practiceOverrides()->sync($ids->isEmpty() || $ids->all() === $defaults->all() ? [] : $ids->all());
     }
-
-
 }
