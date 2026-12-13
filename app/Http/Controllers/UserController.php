@@ -193,7 +193,7 @@ class UserController extends Controller
             abort(403, 'Access denied');
         }
 
-        $query = User::with(['roles', 'planSubscription.plan']);
+        $query = User::with(['roles', 'planSubscription.plan', 'organizationsOwned:id,name,owner_id', 'organizations:id,name']);
         $this->applySearch($query, ['name', 'email']);
         $this->applySort($query, ['name', 'email', 'last_login_at', 'created_at'], 'created_at', 'desc');
         $users = $query->paginate(15)->withQueryString();

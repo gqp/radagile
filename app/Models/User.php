@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Laravel\Cashier\Billable;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -113,6 +114,31 @@ class User extends Authenticatable implements MustVerifyEmail
     public function teamsOwned()
     {
         return $this->hasMany(Team::class, 'owner_id', 'id');
+    }
+
+    /** Organizations this user owns. */
+    public function organizationsOwned()
+    {
+        return $this->hasMany(Organization::class, 'owner_id');
+    }
+
+    /** Organizations this user is an admin or member of (not owner). */
+    public function organizations()
+    {
+        return $this->belongsToMany(Organization::class)->withPivot('role')->withTimestamps();
+    }
+
+    /**
+     * Every organization the user is in, by name, each with their role
+     * ('owner', 'admin' or 'member').
+     *
+     * @return Collection<int, array{name: string, role: string}>
+     */
+    public function organizationRoles(): Collection
+    {
+        return $this->organizationsOwned->map(fn ($o) => ['name' => $o->name, 'role' => 'owner'])
+            ->concat($this->organizations->map(fn ($o) => ['name' => $o->name, 'role' => $o->pivot->role]))
+            ->sortBy('name')->values();
     }
 
     public function teamsMemberOf()
