@@ -257,9 +257,7 @@
                 <h3>{{ trim(preg_replace('/\s*Plan$/i', '', $plan->name)) }}</h3>
                 <p class="l-plan__price">${{ $isFree ? '0' : number_format((float) $plan->price, 2) }}@if ($per)<small> {{ $per }}</small>@endif</p>
                 <ul>
-                    @if ($plan->max_teams)<li>{{ $plan->max_teams }} {{ Str::plural('team', $plan->max_teams) }}</li>@endif
-                    @if ($plan->max_members)<li>Up to {{ $plan->max_members }} members per team</li>@endif
-                    @foreach ((array) $plan->features as $feature)<li>{{ $feature }}</li>@endforeach
+                    @foreach ($plan->highlights() as $line)<li>{{ $line }}</li>@endforeach
                 </ul>
                 <a href="{{ route('register') }}" class="l-btn {{ $plan->interval === 'monthly' ? 'l-btn--primary' : 'l-btn--ghost' }}">{{ $isFree ? 'Start free' : 'Choose '.strtolower(trim(preg_replace('/\s*Plan$/i', '', $plan->name))) }}</a>
             </div>
