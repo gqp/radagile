@@ -10,11 +10,11 @@
     <nav>
         <ul class="app-nav">
             <li><a href="{{ route('dashboard') }}" class="app-nav__link {{ request()->routeIs('dashboard') ? 'active' : '' }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif><i class="bi bi-speedometer2" aria-hidden="true"></i>Dashboard</a></li>
-            <li><a href="{{ route('user.teams.index') }}" class="app-nav__link {{ request()->routeIs('user.teams.index') || request()->routeIs('user.teams.show') || request()->routeIs('user.teams.edit') ? 'active' : '' }}" @if(request()->routeIs('user.teams.index') || request()->routeIs('user.teams.show') || request()->routeIs('user.teams.edit')) aria-current="page" @endif><i class="bi bi-people" aria-hidden="true"></i>My Teams</a></li>
-            <li><a href="{{ route('user.teams.browse') }}" class="app-nav__link {{ request()->routeIs('user.teams.browse') ? 'active' : '' }}" @if(request()->routeIs('user.teams.browse')) aria-current="page" @endif><i class="bi bi-compass" aria-hidden="true"></i>Browse Teams</a></li>
             @unless (Auth::user()->hasPermissionTo('access-admin-panel'))
                 <li><a href="{{ route('user.organizations.index') }}" class="app-nav__link {{ request()->routeIs('user.organizations.*') ? 'active' : '' }}" @if(request()->routeIs('user.organizations.*')) aria-current="page" @endif><i class="bi bi-buildings" aria-hidden="true"></i>Organizations</a></li>
             @endunless
+            <li><a href="{{ route('user.teams.index') }}" class="app-nav__link {{ request()->routeIs('user.teams.index') || request()->routeIs('user.teams.show') || request()->routeIs('user.teams.edit') ? 'active' : '' }}" @if(request()->routeIs('user.teams.index') || request()->routeIs('user.teams.show') || request()->routeIs('user.teams.edit')) aria-current="page" @endif><i class="bi bi-people" aria-hidden="true"></i>My Teams</a></li>
+            <li><a href="{{ route('user.teams.browse') }}" class="app-nav__link {{ request()->routeIs('user.teams.browse') ? 'active' : '' }}" @if(request()->routeIs('user.teams.browse')) aria-current="page" @endif><i class="bi bi-compass" aria-hidden="true"></i>Browse Teams</a></li>
             <li><a href="{{ route('user.assessments.index') }}" class="app-nav__link {{ request()->routeIs('user.assessments.*') ? 'active' : '' }}" @if(request()->routeIs('user.assessments.*')) aria-current="page" @endif><i class="bi bi-clipboard-data" aria-hidden="true"></i>Assessments</a></li>
             @if (Auth::user()->hasPermissionTo('access-admin-panel'))
                 <li><a href="{{ route('admin.profile') }}" class="app-nav__link {{ request()->routeIs('admin.profile') ? 'active' : '' }}"><i class="bi bi-person-circle" aria-hidden="true"></i>Profile</a></li>

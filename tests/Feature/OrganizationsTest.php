@@ -214,4 +214,10 @@ class OrganizationsTest extends TestCase
         $this->actingAs($admin)->post(route('admin.organizations.store'), ['name' => 'Ghost', 'owner_email' => 'nobody@example.com'])->assertSessionHasErrors('owner_email');
         $this->actingAs($owner)->get(route('admin.organizations.index'))->assertForbidden();
     }
+
+    public function test_organizations_sits_above_teams_in_the_user_menu(): void
+    {
+        $this->actingAs($this->user('Olivia Owner'))->get(route('dashboard'))->assertOk()
+            ->assertSeeInOrder(['>Dashboard</a>', '>Organizations</a>', '>My Teams</a>', '>Browse Teams</a>'], false);
+    }
 }
