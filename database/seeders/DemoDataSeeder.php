@@ -41,7 +41,15 @@ class DemoDataSeeder extends Seeder
 {
     private const HISTORY_MONTHS = 9;
 
-    private const ORGANIZATION_NAME = 'Northwind Demo Co';
+    /**
+     * Demo organizations => [description, indexes into TEAM_NAMES]. The last
+     * team (Design Systems) stays outside every organization, so a team
+     * without one is shown too.
+     */
+    private const ORGANIZATIONS = [
+        'Northwind Demo Co' => ['Demo organization: product and platform teams.', [0, 1, 2]],
+        'Bluebird Demo Labs' => ['Demo organization: data and mobile teams.', [3, 4]],
+    ];
 
     private const TEAM_NAMES = [
         'Platform Engineering', 'Growth Squad', 'Checkout Experience',
@@ -59,8 +67,8 @@ class DemoDataSeeder extends Seeder
         $this->command?->info('Seeding demo teams...');
         $teams = $this->seedTeams($users);
 
-        $this->command?->info('Seeding demo organization...');
-        $this->seedOrganization($teams);
+        $this->command?->info('Seeding demo organizations...');
+        $this->seedOrganizations($teams, $users);
 
         $this->command?->info('Seeding team invitations...');
         $this->seedTeamInvitations($teams, $users);
@@ -156,30 +164,62 @@ class DemoDataSeeder extends Seeder
     }
 
     /**
-     * One organization holding all but the last demo team (so a team outside
-     * any organization exists too), owned by the first team's owner, with the
-     * other team owners as members and one admin.
+     * Two organizations, with people in more than one so every combination
+     * shows up when you log in as them:
+     *
+     * - Northwind's owner (Platform Engineering's owner) is also an admin of Bluebird;
+     * - Bluebird's owner (Data Platform's owner) is also a member of Northwind;
+     * - a coach who owns no team is an admin of both;
+     * - Design Systems' owner is a member of both, with their team outside either;
+     * - every other team owner is in their own team's organization only.
+     *
+     * Each team's owner is in its organization (teams leave with their owner).
+     * Memberships are synced, so re-running fixes data from older versions.
      */
-    private function seedOrganization($teams): void
+    private function seedOrganizations($teams, $users): void
     {
-        if ($teams->count() < 3) {
+        $teams = $teams->values();
+        if ($teams->count() < count(self::TEAM_NAMES)) {
             return;
         }
 
-        $owner = $teams->first()->owner;
-        $organization = Organization::firstOrCreate(
-            ['name' => self::ORGANIZATION_NAME, 'owner_id' => $owner->id],
-            ['description' => 'Demo organization: product and platform teams.'],
-        );
+        $organizations = [];
+        $members = [];
+        foreach (self::ORGANIZATIONS as $name => [$description, $teamIndexes]) {
+            $inOrg = collect($teamIndexes)->map(fn ($i) => $teams[$i]);
+            $owner = $inOrg->first()->owner;
 
-        $inOrg = $teams->slice(0, $teams->count() - 1);
-        foreach ($inOrg->pluck('owner')->unique('id')->reject(fn ($u) => $u->id === $owner->id)->values() as $i => $user) {
-            $organization->members()->syncWithoutDetaching([$user->id => ['role' => $i === 0 ? 'admin' : 'member']]);
+            // Matched by name and demo owner, so a real organization with the same name is never touched.
+            $organization = Organization::firstOrCreate(['name' => $name, 'owner_id' => $owner->id], ['description' => $description]);
+            $organizations[$name] = $organization;
+
+            // Other team owners: the first is an admin, the rest members.
+            $members[$name] = $inOrg->pluck('owner')->unique('id')->reject(fn ($u) => $u->id === $owner->id)->values()
+                ->mapWithKeys(fn ($u, $i) => [$u->id => ['role' => $i === 0 ? 'admin' : 'member']])->all();
+
+            foreach ($inOrg as $team) {
+                $team->update(['organization_id' => $organization->id]);
+            }
         }
-        foreach ($inOrg as $team) {
-            $team->update(['organization_id' => $organization->id]);
+
+        [$northwind, $bluebird] = array_keys(self::ORGANIZATIONS);
+        $teamOwnerIds = $teams->pluck('owner_id')->all();
+        $coach = $users->values()->first(fn ($u) => ! in_array($u->id, $teamOwnerIds, true));
+        $outsideOwner = $teams->last()->owner; // Design Systems: in no organization
+
+        $members[$bluebird][$organizations[$northwind]->owner_id] = ['role' => 'admin'];
+        $members[$northwind][$organizations[$bluebird]->owner_id] = ['role' => 'member'];
+        foreach ([$northwind, $bluebird] as $name) {
+            if ($coach) {
+                $members[$name][$coach->id] = ['role' => 'admin'];
+            }
+            $members[$name][$outsideOwner->id] = ['role' => 'member'];
         }
-        $organization->forgetMaturity();
+
+        foreach ($organizations as $name => $organization) {
+            $organization->members()->sync($members[$name]);
+            $organization->forgetMaturity();
+        }
     }
 
     private static function demoUsers()

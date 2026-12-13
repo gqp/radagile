@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Jobs\RunDemoDataSeeder;
+use App\Models\Organization;
+use App\Models\Team;
 use App\Models\User;
 use Database\Seeders\DemoDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -85,5 +87,39 @@ class DemoDataTest extends TestCase
 
         $this->assertSame(['users' => 0, 'teams' => 0, 'assessments' => 0, 'invites' => 0, 'organizations' => 0], DemoDataSeeder::status());
         $this->assertSame(1, User::count());
+    }
+
+    public function test_demo_organizations_include_people_in_more_than_one(): void
+    {
+        $this->seed(DemoDataSeeder::class);
+
+        $orgs = Organization::with('teams')->orderBy('name')->get();
+        $this->assertSame(['Bluebird Demo Labs', 'Northwind Demo Co'], $orgs->pluck('name')->all());
+
+        // Every team's owner is in its organization; one demo team is in none.
+        foreach ($orgs as $org) {
+            $this->assertNotEmpty($org->teams);
+            foreach ($org->teams as $team) {
+                $this->assertTrue($org->hasMember($team->owner), "{$team->name}'s owner is in {$org->name}");
+            }
+        }
+        $this->assertSame(1, Team::whereNull('organization_id')->count());
+
+        // People in both, with each mix of roles.
+        $roles = User::where('email', 'like', 'demo.%')->get()
+            ->map(fn ($u) => $orgs->map(fn ($o) => $o->roleOf($u))->filter()->sort()->values()->implode('+'))
+            ->filter(fn ($r) => str_contains($r, '+'));
+        foreach (['admin+owner', 'member+owner', 'admin+admin', 'member+member'] as $mix) {
+            $this->assertContains($mix, $roles->all(), "someone is {$mix}");
+        }
+
+        // A person in both sees both on their Organizations page.
+        $both = User::where('email', 'like', 'demo.%')->get()->first(fn ($u) => $orgs->every(fn ($o) => $o->hasMember($u)));
+        $this->actingAs($both)->get(route('user.organizations.index'))->assertOk()
+            ->assertSee('Northwind Demo Co')->assertSee('Bluebird Demo Labs');
+
+        // Running it again doesn't duplicate anything.
+        $this->seed(DemoDataSeeder::class);
+        $this->assertSame(2, Organization::count());
     }
 }
