@@ -53,6 +53,29 @@ class LandingHomepageTest extends TestCase
             ->assertDontSee('$99.99');
     }
 
+    public function test_pricing_shows_each_plans_current_limits_and_tools(): void
+    {
+        Setting::where('name', 'homepage_live')->update(['value' => true]);
+        $free = Plan::where('interval', 'free')->first();
+        $free->update(['max_teams' => 2, 'max_members' => 5, 'ai_monthly_limit' => 25, 'features' => ['ai-explain']]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('2 teams')
+            ->assertSee('Up to 5 members per team')
+            ->assertSee('25 AI uses per person each month')
+            ->assertSee('AI: Explain this question')
+            ->assertDontSee('ai-explain');
+
+        // Editing the plan in admin shows up straight away (plan cache is cleared on save).
+        $free->update(['max_teams' => 3, 'max_members' => 8, 'ai_monthly_limit' => null]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('3 teams')
+            ->assertSee('Up to 8 members per team')
+            ->assertSee('Unlimited AI uses')
+            ->assertDontSee('2 teams');
+    }
+
     public function test_pricing_section_is_hidden_without_active_plans(): void
     {
         Setting::where('name', 'homepage_live')->update(['value' => true]);

@@ -39,7 +39,7 @@
                                 @foreach ($planFeatures as $featureKey)
                                     <span class="badge bg-light text-dark border me-1 mb-1">
                                         <i class="fas fa-check text-success me-1"></i>
-                                        {{ \App\Models\Plan::$availableFeatures[$featureKey] ?? $featureKey }}
+                                        {{ \App\Models\Plan::featureLabel($featureKey) }}
                                     </span>
                                 @endforeach
                             </div>

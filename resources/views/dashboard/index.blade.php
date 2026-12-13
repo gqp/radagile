@@ -377,7 +377,7 @@
                                 @foreach ($planFeatures as $featureKey)
                                     <span class="badge bg-light text-dark border me-1 mb-1">
                                         <i class="fas fa-check text-success me-1"></i>
-                                        {{ \App\Models\Plan::$availableFeatures[$featureKey] ?? $featureKey }}
+                                        {{ \App\Models\Plan::featureLabel($featureKey) }}
                                     </span>
                                 @endforeach
                             </div>
@@ -390,6 +390,9 @@
                             <small class="text-muted">
                                 Teams: <strong>{{ $subscription->plan->max_teams }}</strong> &nbsp;|&nbsp;
                                 Members per team: <strong>{{ $subscription->plan->max_members }}</strong>
+                                @if (array_intersect(array_keys(\App\Services\Ai\Ai::planFeatures()), $planFeatures))
+                                    &nbsp;|&nbsp; AI uses per month: <strong>{{ $subscription->plan->ai_monthly_limit ?? 'Unlimited' }}</strong>
+                                @endif
                             </small>
                         </div>
                     </div>
