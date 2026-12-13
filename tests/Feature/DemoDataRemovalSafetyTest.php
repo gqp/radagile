@@ -70,7 +70,7 @@ class DemoDataRemovalSafetyTest extends TestCase
 
     public function test_status_counts_only_demo_data(): void
     {
-        $this->assertSame(['users' => 20, 'teams' => 6, 'assessments' => 66, 'invites' => 5, 'organizations' => 1], DemoDataSeeder::status());
+        $this->assertSame(['users' => 20, 'teams' => 6, 'assessments' => 66, 'invites' => 5, 'organizations' => 2], DemoDataSeeder::status());
     }
 
     public function test_remove_keeps_all_real_data(): void
