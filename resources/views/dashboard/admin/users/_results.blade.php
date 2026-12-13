@@ -14,6 +14,7 @@
                     <th>Active</th>
                     <th>Role(s)</th>
                     <th>Subscription</th>
+                    <th class="text-center">Orgs</th>
                     <x-sortable-th field="last_login_at" label="Last Login" />
                     <x-sortable-th field="created_at" label="Created" />
                     <th class="text-center">Actions</th>
@@ -42,6 +43,14 @@
                     </td>
                     <td>{{ $user->roles->pluck('name')->join(', ') ?: 'None' }}</td>
                     <td>{{ $user->planSubscription->plan->name ?? 'None' }}</td>
+                    @php $orgs = $user->organizationRoles(); @endphp
+                    <td class="text-center" data-testid="user-org-count">
+                        @if ($orgs->isEmpty())
+                            <span class="text-muted">0</span>
+                        @else
+                            <span class="badge bg-primary" title="{{ $orgs->map(fn ($o) => $o['name'].' ('.$o['role'].')')->join(', ') }}">{{ $orgs->count() }}</span>
+                        @endif
+                    </td>
                     <td class="text-muted small">{{ $user->last_login_at ? $user->last_login_at->format('d/m/Y H:i') : 'Never' }}</td>
                     <td class="text-muted small">{{ $user->created_at->format('d/m/Y H:i') }}</td>
                     <td class="text-center">
@@ -86,6 +95,10 @@
                         </span>
                         <span class="badge bg-light text-dark border px-3 py-2">
                             <i class="fas fa-credit-card me-1"></i> {{ $user->planSubscription->plan->name ?? 'No plan' }}
+                        </span>
+                        @php $orgs = $user->organizationRoles(); @endphp
+                        <span class="badge bg-light text-dark border px-3 py-2" title="{{ $orgs->map(fn ($o) => $o['name'].' ('.$o['role'].')')->join(', ') }}">
+                            <i class="bi bi-buildings me-1"></i> {{ $orgs->count() }} {{ Str::plural('org', $orgs->count()) }}
                         </span>
                     </div>
                     <p class="text-muted small mb-1"><i class="fas fa-clock me-1"></i> Last login: {{ $user->last_login_at ? $user->last_login_at->format('d M Y') : 'Never' }}</p>

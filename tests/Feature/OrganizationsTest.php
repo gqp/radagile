@@ -220,4 +220,17 @@ class OrganizationsTest extends TestCase
         $this->actingAs($this->user('Olivia Owner'))->get(route('dashboard'))->assertOk()
             ->assertSeeInOrder(['>Dashboard</a>', '>Organizations</a>', '>My Teams</a>', '>Browse Teams</a>'], false);
     }
+
+    public function test_admin_users_list_shows_how_many_organizations_each_user_has(): void
+    {
+        $admin = User::role('Admin')->firstOrFail();
+        $ava = $this->user('Ava Both');
+        Organization::create(['name' => 'Acme', 'owner_id' => $ava->id]);
+        Organization::create(['name' => 'Bluebird', 'owner_id' => $this->user('Other Owner')->id])->members()->attach($ava->id, ['role' => 'admin']);
+
+        $this->actingAs($admin)->get(route('admin.users.index', ['search' => 'Ava Both']))->assertOk()
+            ->assertSee('Orgs')
+            ->assertSee('title="Acme (owner), Bluebird (admin)"', false)
+            ->assertSee('2 orgs');
+    }
 }
