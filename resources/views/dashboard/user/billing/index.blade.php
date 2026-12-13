@@ -48,10 +48,7 @@
                         @endif
 
                         <div class="mt-2">
-                            <small class="text-muted">
-                                Teams: <strong>{{ $subscription->plan->max_teams }}</strong> &nbsp;|&nbsp;
-                                Members per team: <strong>{{ $subscription->plan->max_members }}</strong>
-                            </small>
+                            <small class="text-muted">{{ implode(' · ', $subscription->plan->highlights()) }}</small>
                         </div>
                     </div>
 
@@ -93,9 +90,7 @@
                             @endif
                         </h6>
                         <span class="text-muted">${{ number_format($plan->price, 2) }}/{{ $plan->interval }}</span>
-                        <small class="text-muted d-block">
-                            Teams: {{ $plan->max_teams }} &nbsp;|&nbsp; Members per team: {{ $plan->max_members }}
-                        </small>
+                        <small class="text-muted d-block">{{ implode(' · ', $plan->highlights()) }}</small>
                     </div>
 
                     @if ($isCurrentPlan)

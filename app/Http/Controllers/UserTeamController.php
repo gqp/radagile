@@ -42,7 +42,7 @@ class UserTeamController extends Controller
             ->get();
 
         $ownedQuery = $user->teamsOwned()
-            ->with(['framework', 'members'])
+            ->with(['framework', 'members', 'organization:id,name'])
             ->withCount(['invitations as pending_count' => fn ($q) => $q->where(fn ($q2) => $q2->whereNull('expires_at')->orWhere('expires_at', '>', now())),
             ])
             ->withCount(['joinRequests as pending_requests_count' => fn ($q) => $q->pending()]);
@@ -51,7 +51,7 @@ class UserTeamController extends Controller
         $ownedTeams = $ownedQuery->paginate(15, ['*'], 'owned_page')->withQueryString();
 
         $memberQuery = $user->teamsMemberOf()
-            ->with(['owner', 'framework'])
+            ->with(['owner', 'framework', 'organization:id,name'])
             ->withPivot('role', 'created_at');
         $this->applySearch($memberQuery, ['name', 'description'], 'member_search');
         $this->applySort($memberQuery, ['name'], 'name', 'asc', 'member_sort', 'member_dir');

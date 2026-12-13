@@ -156,6 +156,30 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->teamsOwned()->count() < $plan->max_teams;
     }
 
+    /** Organizations this user may own on their plan; null = unlimited (admins too). */
+    public function organizationLimit(): ?int
+    {
+        if ($this->hasPermissionTo('access-admin-panel')) {
+            return null;
+        }
+
+        $plan = $this->activeSubscription()?->plan;
+
+        return $plan ? $plan->max_organizations : 0;
+    }
+
+    /**
+     * Whether the plan allows creating another organization. Only owned ones
+     * count; joining someone else's never does. Going over (e.g. after a
+     * downgrade) keeps existing organizations and only blocks new ones.
+     */
+    public function canCreateOrganization(): bool
+    {
+        $limit = $this->organizationLimit();
+
+        return $limit === null || $this->organizationsOwned()->count() < $limit;
+    }
+
     public function canAddMemberToTeam(Team $team): bool
     {
         $plan = $this->activeSubscription()?->plan;

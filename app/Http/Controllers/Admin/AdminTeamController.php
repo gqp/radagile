@@ -6,22 +6,22 @@ use App\Http\Controllers\Concerns\Searchable;
 use App\Http\Controllers\Concerns\Sortable;
 use App\Http\Controllers\Controller;
 use App\Models\Team;
-use App\Models\User;
 use App\Models\TeamDomain;
 use App\Models\TeamFramework;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class AdminTeamController extends Controller
 {
-    use Sortable, Searchable;
+    use Searchable, Sortable;
 
     /**
      * Display a listing of all teams.
      */
     public function index()
     {
-        $query = Team::with(['owner', 'members', 'domain', 'framework']);
+        $query = Team::with(['owner', 'members', 'domain', 'framework', 'organization:id,name']);
         $this->applySearch($query, ['name', 'description', 'owner.name']);
         $this->applySort($query, ['name', 'created_at'], 'created_at', 'desc');
         $teams = $query->paginate(15)->withQueryString();
@@ -84,7 +84,8 @@ class AdminTeamController extends Controller
 
     public function show($id)
     {
-        $team = Team::with(['owner', 'members', 'domain', 'framework', 'assessments.questions', 'assessments.results'])->findOrFail($id);
+        $team = Team::with(['owner', 'members', 'domain', 'framework', 'organization', 'assessments.questions', 'assessments.results'])->findOrFail($id);
+
         return view('dashboard.admin.teams.show', compact('team'));
     }
 
@@ -121,6 +122,7 @@ class AdminTeamController extends Controller
             'practices.*' => 'integer|exists:question_categories,id',
             'team_members' => 'nullable|array',
             'team_members.*' => 'exists:users,id',
+            'organization_id' => 'nullable|integer|exists:organizations,id',
         ]);
 
         $team->update([
@@ -136,6 +138,17 @@ class AdminTeamController extends Controller
         $team->syncPractices($validated['practices'] ?? null);
 
         $team->members()->sync($validated['team_members'] ?? []);
+
+        // Teams belong to their owner, so the owner must be in the team's organization.
+        if ($request->has('organization_id')) {
+            $organizationId = $validated['organization_id'] ?? null;
+            if ($organizationId !== $team->organization_id) {
+                $team->moveToOrganization($organizationId);
+            }
+        }
+        if ($team->organization && ! $team->organization->hasMember($team->owner()->first())) {
+            $team->organization->members()->attach($team->owner_id, ['role' => 'member']);
+        }
 
         return redirect()
             ->route('admin.teams.index')

@@ -122,7 +122,7 @@ class AdminController extends Controller
             return back()->with('info', 'No demo data found to remove.');
         }
 
-        return back()->with('success', "Removed demo data: {$counts['users']} users, {$counts['teams']} teams, {$counts['invites']} invite codes — along with all assessments, responses, and subscriptions tied to them.");
+        return back()->with('success', "Removed demo data: {$counts['users']} users, {$counts['teams']} teams, {$counts['invites']} invite codes, {$counts['organizations']} organizations — along with all assessments, responses, and subscriptions tied to them.");
     }
 
     public function updateName(Request $request)

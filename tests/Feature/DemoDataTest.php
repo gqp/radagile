@@ -118,6 +118,12 @@ class DemoDataTest extends TestCase
         $this->actingAs($both)->get(route('user.organizations.index'))->assertOk()
             ->assertSee('Northwind Demo Co')->assertSee('Bluebird Demo Labs');
 
+        // Owners are on a plan that allows the organizations they own.
+        foreach ($orgs as $org) {
+            $owner = $org->owner->fresh();
+            $this->assertGreaterThanOrEqual($owner->organizationsOwned()->count(), $owner->organizationLimit() ?? PHP_INT_MAX, "{$owner->name}'s plan allows their organization");
+        }
+
         // Running it again doesn't duplicate anything.
         $this->seed(DemoDataSeeder::class);
         $this->assertSame(2, Organization::count());

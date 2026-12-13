@@ -29,20 +29,29 @@ class OrganizationController extends Controller
         $user = auth()->user();
 
         return view('dashboard.user.organizations.index', [
+            'canCreate' => $user->canCreateOrganization(),
+            'limit' => $user->organizationLimit(),
             'organizations' => Organization::forUser($user)->withCount(['teams', 'members'])->get(),
             'invitations' => OrganizationInvitation::pendingFor($user->email)->get(),
         ]);
     }
 
-    public function create(): View
+    public function create(): View|RedirectResponse
     {
+        if (! auth()->user()->canCreateOrganization()) {
+            return redirect()->route('user.organizations.index')->with('error', $this->limitMessage());
+        }
+
         return view('dashboard.user.organizations.create');
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $this->validateDetails($request);
         $user = auth()->user();
+        if (! $user->canCreateOrganization()) {
+            return redirect()->route('user.organizations.index')->with('error', $this->limitMessage());
+        }
+        $validated = $this->validateDetails($request);
 
         $organization = Organization::create([...$validated, 'owner_id' => $user->id]);
 
@@ -282,6 +291,15 @@ class OrganizationController extends Controller
         $team->moveToOrganization(null);
 
         return back()->with('success', "{$team->name} was removed from {$organization->name}.");
+    }
+
+    private function limitMessage(): string
+    {
+        $limit = auth()->user()->organizationLimit();
+
+        return $limit === 0
+            ? "Your plan doesn't include creating organizations. Upgrade on the Billing page, or ask someone to invite you to theirs."
+            : "You've reached your plan's limit of {$limit} ".str('organization')->plural($limit).'. Upgrade on the Billing page to create more.';
     }
 
     private function validateDetails(Request $request): array

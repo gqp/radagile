@@ -190,7 +190,7 @@
                                     @if ($hasDemoData)
                                         <i class="bi bi-check-circle"></i>
                                         <strong>Demo data present:</strong>
-                                        {{ collect(['users' => 'user', 'teams' => 'team', 'assessments' => 'assessment', 'invites' => 'invite code'])
+                                        {{ collect(['users' => 'user', 'teams' => 'team', 'assessments' => 'assessment', 'organizations' => 'organization', 'invites' => 'invite code'])
                                             ->map(fn ($label, $key) => $demoData[$key].' '.Str::plural($label, $demoData[$key]))
                                             ->join(', ') }}.
                                     @elseif (! $demoDataQueued)

@@ -14,6 +14,7 @@
                     <th>Framework</th>
                     <th>Domain</th>
                     <th>Owner</th>
+                    <th>Organization</th>
                     <th>Members</th>
                     <th class="text-end">Actions</th>
                 </tr>
@@ -27,6 +28,13 @@
                     <td class="text-muted small">{{ $team->framework?->name ?? 'N/A' }}</td>
                     <td class="text-muted small">{{ $team->domain ? ucfirst($team->domain->name) : 'N/A' }}</td>
                     <td>{{ $team->owner->name }}</td>
+                    <td class="small">
+                        @if ($team->organization)
+                            <a href="{{ route('admin.organizations.show', $team->organization) }}">{{ $team->organization->name }}</a>
+                        @else
+                            <span class="text-muted">None</span>
+                        @endif
+                    </td>
                     <td class="text-center">{{ $team->members->count() }}</td>
                     <td class="text-end">
                         <a href="{{ route('admin.teams.show', $team->id) }}" class="btn btn-sm btn-outline-secondary">View</a>
@@ -60,6 +68,9 @@
                         <span class="badge bg-light text-dark border px-3 py-2">
                             <i class="fas fa-crown me-1"></i> {{ $team->owner->name }}
                         </span>
+                        @if ($team->organization)
+                            <span class="badge bg-light text-dark border px-3 py-2"><i class="bi bi-buildings me-1"></i> {{ $team->organization->name }}</span>
+                        @endif
                         <span class="badge bg-light text-dark border px-3 py-2">
                             <i class="fas fa-user-friends me-1"></i> {{ $team->members->count() }} member{{ $team->members->count() === 1 ? '' : 's' }}
                         </span>

@@ -220,6 +220,17 @@ class DemoDataSeeder extends Seeder
             $organization->members()->sync($members[$name]);
             $organization->forgetMaturity();
         }
+
+        // Owners need a plan that allows owning an organization.
+        $paid = Plan::where('interval', 'monthly')->where('is_active', true)->first();
+        foreach (collect($organizations)->pluck('owner_id')->unique() as $ownerId) {
+            $owner = User::find($ownerId);
+            $subscription = $owner->activeSubscription();
+            if ($paid && ! $owner->canCreateOrganization() && $owner->organizationsOwned()->count() > ($subscription?->plan?->max_organizations ?? 0)) {
+                $subscription ? $subscription->update(['plan_id' => $paid->id])
+                    : Subscription::create(['user_id' => $owner->id, 'plan_id' => $paid->id, 'starts_at' => now(), 'is_active' => true]);
+            }
+        }
     }
 
     private static function demoUsers()

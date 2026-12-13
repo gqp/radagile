@@ -93,6 +93,16 @@
                                 </div>
                             </div>
 
+                            <div class="mb-3">
+                                <label for="max_organizations" class="form-label">Max Organizations</label>
+                                <input type="number" class="form-control" id="max_organizations" name="max_organizations"
+                                       value="{{ old('max_organizations', $plan->max_organizations) }}" min="0" placeholder="Unlimited" style="max-width: 12rem">
+                                <small class="text-muted">Organizations this user can own. 0 = none (they can still join others'); blank = unlimited.</small>
+                                @error('max_organizations')
+                                <small class="text-danger d-block">{{ $message }}</small>
+                                @enderror
+                            </div>
+
                             {{-- AI tools (stored as plan features "ai-<tool>") --}}
                             <div class="mb-4 p-3 border rounded-3">
                                 <span class="form-label fw-semibold d-block mb-1"><i class="bi bi-stars" aria-hidden="true"></i> AI tools</span>
