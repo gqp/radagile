@@ -25,6 +25,7 @@ use App\Http\Controllers\BillingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotifyController;
+use App\Http\Controllers\OrganizationApiKeyController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\StripeWebhookController;
@@ -295,6 +296,9 @@ Route::prefix('user')
         Route::post('/organizations/{organization}/leave', [OrganizationController::class, 'leave'])->name('user.organizations.leave');
         Route::post('/organizations/{organization}/teams', [OrganizationController::class, 'addTeam'])->name('user.organizations.teams.add');
         Route::delete('/organizations/{organization}/teams/{team}', [OrganizationController::class, 'removeTeam'])->name('user.organizations.teams.remove');
+        Route::get('/organizations/{organization}/api', [OrganizationApiKeyController::class, 'index'])->name('user.organizations.api');
+        Route::post('/organizations/{organization}/api/keys', [OrganizationApiKeyController::class, 'store'])->middleware('throttle:10,1')->name('user.organizations.api.keys.store');
+        Route::delete('/organizations/{organization}/api/keys/{key}', [OrganizationApiKeyController::class, 'destroy'])->name('user.organizations.api.keys.destroy');
 
         // ---- Team Join Requests ----
         Route::post('/teams/{team}/join-requests', [UserTeamJoinRequestController::class, 'store'])->name('user.teams.join-requests.store');

@@ -18,7 +18,12 @@
             <h2 class="mb-1">{{ $organization->name }} <span class="badge text-bg-secondary fs-6 align-middle">{{ ucfirst($role) }}</span></h2>
             @if ($organization->description)<p class="text-body-secondary mb-0">{{ $organization->description }}</p>@endif
         </div>
-        <a href="{{ route('user.organizations.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Organizations</a>
+        <div class="d-flex gap-2">
+            @if ($canManage)
+                <a href="{{ route('user.organizations.api', $organization) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-code-slash"></i> Reporting API</a>
+            @endif
+            <a href="{{ route('user.organizations.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Organizations</a>
+        </div>
     </div>
 
     @if ($canManage)

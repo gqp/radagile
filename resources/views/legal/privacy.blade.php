@@ -28,7 +28,7 @@
     <h2>Who can see your information</h2>
     <ul>
         <li><strong>Your teams:</strong> members of a team can see who else is on it and the team's assessment results. Team owners and leads manage membership.</li>
-        <li><strong>Organizations:</strong> if a team belongs to an organization, that organization's owner and admins can see the team's name, framework and average scores (overall and per practice), its trend and what share of members took part. They can't see individual people's answers or comments. Everyone in an organization can see its members and the names of its teams.</li>
+        <li><strong>Organizations:</strong> if a team belongs to an organization, that organization's owner and admins can see the team's name, framework and average scores (overall and per practice), its trend and what share of members took part. They can't see individual people's answers or comments. Everyone in an organization can see its members and the names of its teams. An organization's owner and admins can also create API keys that read these same team averages into their own reporting tools.</li>
         <li><strong>Public teams:</strong> if a team is made public, its name and description are listed for other signed-in users to browse and request to join.</li>
         <li><strong>Administrators</strong> of Radagile can access account and team data to operate and support the service.</li>
     </ul>

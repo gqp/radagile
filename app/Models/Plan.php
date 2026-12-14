@@ -59,6 +59,7 @@ class Plan extends Model
     public static array $availableFeatures = [
         'view-results-detail' => 'Detailed Results & Analytics',
         'export-results' => 'Export Results (CSV)',
+        'api-access' => 'Reporting API for organizations',
     ];
 
     /**

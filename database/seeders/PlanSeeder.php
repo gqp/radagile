@@ -17,7 +17,7 @@ class PlanSeeder extends Seeder
                 'interval' => 'free',
                 'max_organizations' => 0, // organizations a user can own
                 'ai_monthly_limit' => 25, // AI uses per user per month
-                'features' => json_encode(['ai-questions', 'ai-explain', 'ai-feedback']), // AI tools on this plan
+                'features' => json_encode(['ai-questions', 'ai-explain', 'ai-feedback', 'api-access']), // AI tools on this plan
                 'is_active' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -29,7 +29,7 @@ class PlanSeeder extends Seeder
                 'interval' => 'monthly',
                 'max_organizations' => 1,
                 'ai_monthly_limit' => 200, // AI uses per user per month
-                'features' => json_encode(['ai-questions', 'ai-explain', 'ai-feedback']), // AI tools on this plan
+                'features' => json_encode(['ai-questions', 'ai-explain', 'ai-feedback', 'api-access']), // AI tools on this plan
                 'is_active' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -41,7 +41,7 @@ class PlanSeeder extends Seeder
                 'interval' => 'yearly',
                 'max_organizations' => 1,
                 'ai_monthly_limit' => 200, // AI uses per user per month
-                'features' => json_encode(['ai-questions', 'ai-explain', 'ai-feedback']), // AI tools on this plan
+                'features' => json_encode(['ai-questions', 'ai-explain', 'ai-feedback', 'api-access']), // AI tools on this plan
                 'is_active' => true,
                 'created_at' => now(),
                 'updated_at' => now(),
