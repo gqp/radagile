@@ -8,7 +8,8 @@
 return [
     'company' => env('LEGAL_COMPANY', '[Company legal name]'),
     'contact_email' => env('LEGAL_CONTACT_EMAIL', '[contact email]'),
-    'mailing_address' => env('LEGAL_MAILING_ADDRESS', '[Mailing address]'),
+    // Optional: the line is left off the pages when empty.
+    'mailing_address' => env('LEGAL_MAILING_ADDRESS', ''),
     'governing_law' => env('LEGAL_GOVERNING_LAW', '[State/Country]'),
     'effective_date' => env('LEGAL_EFFECTIVE_DATE', '[Effective date]'),
 ];
