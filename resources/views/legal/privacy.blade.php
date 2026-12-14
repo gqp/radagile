@@ -9,7 +9,7 @@
     <h2>Information we collect</h2>
     <ul>
         <li><strong>Account details:</strong> your name, email address and password (stored only as a secure hash).</li>
-        <li><strong>Team information:</strong> teams you create or join, your role on each team, team settings, invitations (including the email addresses you invite) and join requests.</li>
+        <li><strong>Team information:</strong> teams you create or join, your role on each team, team settings, invitations (including the email addresses you invite) and join requests, and any organizations you create or join, with your role in each.</li>
         <li><strong>Assessment data:</strong> your answers to assessment questions and the scores and results calculated from them.</li>
         <li><strong>Launch sign-ups:</strong> if you ask to be notified at launch, the name, email and optional company you give us.</li>
         <li><strong>Billing:</strong> if you subscribe to a paid plan, payments are handled by Stripe. We receive your plan and subscription status; your card details go directly to Stripe and are never stored by us.</li>
@@ -28,6 +28,7 @@
     <h2>Who can see your information</h2>
     <ul>
         <li><strong>Your teams:</strong> members of a team can see who else is on it and the team's assessment results. Team owners and leads manage membership.</li>
+        <li><strong>Organizations:</strong> if a team belongs to an organization, that organization's owner and admins can see the team's name, framework and average scores (overall and per practice), its trend and what share of members took part. They can't see individual people's answers or comments. Everyone in an organization can see its members and the names of its teams.</li>
         <li><strong>Public teams:</strong> if a team is made public, its name and description are listed for other signed-in users to browse and request to join.</li>
         <li><strong>Administrators</strong> of Radagile can access account and team data to operate and support the service.</li>
     </ul>
@@ -38,7 +39,7 @@
         <li><strong>DigitalOcean</strong> — hosting for our servers and database.</li>
         <li><strong>Stripe</strong> — payment processing for paid plans.</li>
         <li><strong>Mailgun</strong> — delivery of the emails we send.</li>
-        <li><strong>Anthropic</strong> — AI-generated assessment questions. We send team-level context (team name, size, framework, domain and average scores), not people's names or email addresses.</li>
+        <li><strong>Anthropic</strong> — the AI features: drafting assessment questions, explaining a question for your team, suggesting what to work on next from results, and checking question wording for admins. We send team-level context (such as team name, size, framework, domain, practices, question wording and average scores), never people's names, email addresses or comments.</li>
         <li><strong>Google Fonts, cdnjs and jsDelivr</strong> — fonts and page assets, which your browser loads directly from them.</li>
     </ul>
 
@@ -61,5 +62,5 @@
     <p>If we make material changes, we'll update the effective date above and, where appropriate, let you know by email or in the app.</p>
 
     <h2>Contact</h2>
-    <p>{{ config('legal.company') }}<br>{{ config('legal.mailing_address') }}</p>
+    <p>{{ config('legal.company') }}@if (filled(config('legal.mailing_address')))<br>{{ config('legal.mailing_address') }}@endif</p>
 @endsection

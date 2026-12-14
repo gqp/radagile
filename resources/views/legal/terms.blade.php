@@ -23,7 +23,7 @@
     </ul>
 
     <h2>Your content</h2>
-    <p>You keep ownership of the information you and your teams put into Radagile, such as team details and assessment answers. You give us permission to store and process it only as needed to provide and improve the Service, as described in our <a href="{{ route('legal.privacy') }}">Privacy Policy</a>. Team owners control who can join their teams and see team results.</p>
+    <p>You keep ownership of the information you and your teams put into Radagile, such as team details and assessment answers. You give us permission to store and process it only as needed to provide and improve the Service, as described in our <a href="{{ route('legal.privacy') }}">Privacy Policy</a>. Team owners control who can join their teams and see team results. If a team owner adds a team to an organization, that organization's owner and admins can see the team's average scores, but not individual answers or comments.</p>
 
     <h2>Plans, billing and cancellation</h2>
     <ul>
@@ -52,5 +52,5 @@
     <p>These terms are governed by the laws of {{ config('legal.governing_law') }}, without regard to its conflict-of-law rules.</p>
 
     <h2>Contact</h2>
-    <p>{{ config('legal.company') }}<br>{{ config('legal.mailing_address') }}</p>
+    <p>{{ config('legal.company') }}@if (filled(config('legal.mailing_address')))<br>{{ config('legal.mailing_address') }}@endif</p>
 @endsection

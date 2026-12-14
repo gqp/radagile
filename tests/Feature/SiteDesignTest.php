@@ -76,4 +76,24 @@ class SiteDesignTest extends TestCase
             ->assertSee('Go to the homepage')
             ->assertSee('radagile-mark-color.svg');
     }
+
+    public function test_legal_pages_use_the_configured_details_and_skip_an_empty_address(): void
+    {
+        config(['legal.company' => 'Pat Example', 'legal.governing_law' => 'the State of Arizona, USA', 'legal.mailing_address' => '']);
+
+        $this->get(route('legal.terms'))->assertOk()
+            ->assertSee('operated by Pat Example')
+            ->assertSee('governed by the laws of the State of Arizona, USA')
+            ->assertSee('organization')
+            ->assertDontSee('[Mailing address]')
+            ->assertDontSee('Pat Example<br>', false);
+
+        $this->get(route('legal.privacy'))->assertOk()
+            ->assertSee("can't see individual people's answers or comments", false)
+            ->assertSee('never people')
+            ->assertDontSee('[Company legal name]');
+
+        config(['legal.mailing_address' => 'PO Box 1, Mesa, AZ']);
+        $this->get(route('legal.privacy'))->assertSee('Pat Example<br>PO Box 1, Mesa, AZ', false);
+    }
 }
