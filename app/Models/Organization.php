@@ -49,6 +49,11 @@ class Organization extends Model
         return $this->hasMany(Team::class);
     }
 
+    public function apiKeys(): HasMany
+    {
+        return $this->hasMany(OrganizationApiKey::class);
+    }
+
     public function invitations(): HasMany
     {
         return $this->hasMany(OrganizationInvitation::class);
@@ -101,7 +106,7 @@ class Organization extends Model
     public function maturity()
     {
         return Cache::remember($this->maturityCacheKey(), now()->addMinutes(15), fn () => app(TeamMaturityService::class)
-            ->build($this->teams()->with(['members', 'framework'])->orderBy('name')->get()));
+            ->build($this->teams()->with(['members', 'framework', 'domain'])->orderBy('name')->get()));
     }
 
     /**

@@ -55,6 +55,14 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($key);
         });
 
+        // Reporting API: 60 requests a minute per API key (per IP without one).
+        RateLimiter::for('reporting-api', function ($request) {
+            $key = $request->attributes->get('apiKey');
+
+            return Limit::perMinute(60)->by($key ? 'key:'.$key->id : 'ip:'.$request->ip())
+                ->response(fn () => response()->json(['message' => 'Too many requests. The limit is 60 a minute per key.'], 429));
+        });
+
         // This app ships Bootstrap, not Tailwind — Laravel's default pagination
         // view relies on Tailwind classes that don't apply here, leaving the
         // prev/next arrow SVGs unstyled at native (huge) size.

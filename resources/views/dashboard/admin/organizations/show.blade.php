@@ -8,7 +8,7 @@
         <div>
             <h4 class="mb-1"><i class="bi bi-buildings"></i> {{ $organization->name }}</h4>
             @if ($organization->description)<p class="text-body-secondary mb-0">{{ $organization->description }}</p>@endif
-            <p class="small text-body-secondary mb-0">Owner: {{ $organization->owner?->name }} ({{ $organization->owner?->email }}) · created {{ $organization->created_at->format('M j, Y') }}</p>
+            <p class="small text-body-secondary mb-0">Owner: {{ $organization->owner?->name }} ({{ $organization->owner?->email }}) · created {{ $organization->created_at->format('M j, Y') }} · {{ $organization->apiKeys()->count() }} API {{ Str::plural('key', $organization->apiKeys()->count()) }}</p>
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('admin.organizations.edit', $organization) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
